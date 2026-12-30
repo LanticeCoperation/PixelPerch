@@ -861,7 +861,8 @@ New in 1.4.1 (2026-12-27):
   question. It worked at the start only because the tray window came later.
   Whoever asks for a strip does it through `step_aside`; the island
   didn't at first, and got no room while the dock was on. After Explorer has
-  restarted both ask its new taskbar again (`keep_room_again` for the island).
+  restarted both ask its new taskbar again (`keep_room_again` for the island):
+  tried in an installed copy, the island's room was back after about 2 seconds.
 - **A minimised fullscreen game** (`comes_back_fullscreen` in `winwatch.rs`, #405)
   is brought back with `SwitchToThisWindow`, as Alt+Tab does: in front first,
   then it opens itself. Not proven to be the reporter's cause (two screens).
@@ -929,9 +930,6 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
   game. "Set up" in a portable copy (#253) wasn't tried from start to end, and the
   first person who reported #253 had the right name in the exe, so may have another
   cause.
-- Room for the island with the dock on (`step_aside`, #28) works in an installed copy,
-  switched on and at a start; asking again after an Explorer restart
-  (`keep_room_again`) was not tried.
 - #313 was tested with shortcuts made in a test, not with a real Chrome web app
   after a cleaner. #312's fallback was tested with a folder that can't be made,
   not with Controlled folder access; its reporter's idle 5% CPU (a 16 MB second
