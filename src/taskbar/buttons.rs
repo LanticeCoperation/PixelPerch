@@ -1523,6 +1523,72 @@ mod tests {
         assert_eq!((TaskLine::Unpin.label(), TaskLine::CloseAll.label()), ("Unpin from taskbar", "Close all windows"));
     }
 
+    /// Opens the real menu on each screen over a preview dock, looks where it
+    /// is, and clicks Search in it. Run:
+    /// cargo test live_start_menu -- --ignored --nocapture
+    #[test]
+    #[ignore = "shows a dock and its menu on screen for a moment"]
+    fn live_start_menu_hangs_from_its_button() {
+        use crate::render::device::RenderDevice;
+        use crate::taskbar::{HOST, enter, sync};
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, GetWindowRect, MSG, PM_REMOVE, PeekMessageW, PostMessageW, TranslateMessage};
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let (tx, _rx) = crate::events::EventSender::new(HWND::default());
+        let mut cfg = crate::config::Config::default();
+        cfg.taskbar.preview = true;
+        cfg.taskbar.search_opens = crate::config::Opens::PixelPerch;
+        cfg.taskbar.pinned = Some(Vec::new());
+        cfg.taskbar.windows_pins = Some(Vec::new());
+        let pump = |ms: u64| {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(ms);
+            let mut m = MSG::default();
+            while std::time::Instant::now() < until {
+                while unsafe { PeekMessageW(&mut m, None, 0, 0, PM_REMOVE) }.as_bool() {
+                    unsafe {
+                        let _ = TranslateMessage(&m);
+                        DispatchMessageW(&m);
+                    }
+                }
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+        };
+        sync(&cfg, &dev, &tx);
+        pump(700);
+        let bars = HOST.with_borrow(|h| h.as_ref().unwrap().bars.len());
+        assert!(bars > 0);
+        for i in 0..bars {
+            enter(|slot| slot.as_mut().unwrap().start_menu(i));
+            let (hwnd, start, search) = HOST.with_borrow(|h| {
+                let h = h.as_ref().unwrap();
+                let f = h.flyout.as_ref().expect("the menu is open");
+                assert_eq!(f.flyout.kind, FlyoutKind::Menu(MenuOf::Start));
+                let kinds: Vec<MenuRowKind> = f.items.iter().map(|it| it.kind).collect();
+                let (rows, _) = flyout::menu_layout(&kinds, f.menu_width);
+                let row = f.items.iter().position(|it| it.cmd == Some(MenuCmd::Quick(Line::Search))).map(|k| rows[k]);
+                let at = row.map(|r| (((r.x + 40.0) * f.flyout.scale()) as isize, ((r.y + r.h / 2.0) * f.flyout.scale()) as isize));
+                (f.flyout.hwnd, h.bars[i].part_on_screen(BarHit::Start).unwrap(), at)
+            });
+            let mut r = RECT::default();
+            unsafe { GetWindowRect(hwnd, &mut r) }.unwrap();
+            println!("screen {i}: Start {}..{}, top {}; menu {}..{}, bottom {}", start.left, start.right, start.top, r.left, r.right, r.bottom);
+            assert!(r.left < start.right && r.right > start.left, "over its button");
+            assert!(r.bottom <= start.top && start.top - r.bottom < 40, "just above it");
+            pump(400);
+            if let Some((x, y)) = search {
+                unsafe { PostMessageW(Some(hwnd), WM_LBUTTONUP, WPARAM(0), LPARAM(y << 16 | x)) }.unwrap();
+                pump(600);
+                let kind = HOST.with_borrow(|h| h.as_ref().unwrap().flyout.as_ref().map(|f| f.flyout.kind.clone()));
+                println!("screen {i}: after the click on Search: {kind:?}");
+                assert_eq!(kind, Some(FlyoutKind::Search));
+            }
+            enter(|slot| slot.as_mut().unwrap().leave_launcher(true));
+            pump(400);
+        }
+        crate::taskbar::shutdown();
+    }
+
     /// Start's menu, whole and on a low screen, into NP_SHOTS.
     #[test]
     #[ignore = "a picture to look at"]
