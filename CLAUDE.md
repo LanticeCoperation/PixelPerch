@@ -29,7 +29,8 @@ powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft 
 - What is handed out (`release.ps1`, `store.ps1`, `install.ps1`) is built by
   `scripts\small.ps1`: Rust's own library is built along, for size and without
   its report before a crash. It needs `rustup component add rust-src`; without
-  that it is an ordinary build. After a change of Rust's version, look at the
+  that it is an ordinary build. It also takes the builder's own folders, and so
+  their user name, out of the program. After a change of Rust's version, look at the
   size and start the app once.
 - On the owner's PC, Rust is in `E:\Rust` and everything the build writes
   belongs on `E:`, never on `C:`. `install.ps1` and `release.ps1` set this up.

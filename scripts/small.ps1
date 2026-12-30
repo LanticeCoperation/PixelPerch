@@ -15,5 +15,12 @@ function Build-Small([string]$Target, [string[]]$More = @()) {
     } else {
         Write-Host 'Without rust-src: the program is about 300 KB larger'
     }
+    # Where a panic could happen is kept in the program with the source file's
+    # path, and Rust's and cargo's folders have the user's name in theirs.
+    # Added to the flags in .cargo\config.toml; RUSTFLAGS would replace them.
+    $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+    $names = [ordered]@{ (Split-Path $PSScriptRoot) = 'pixelperch'; $cargoHome = 'cargo'; (rustc --print sysroot) = 'rust' }
+    $flags = foreach ($n in $names.GetEnumerator()) { "'''--remap-path-prefix=$($n.Key)=$($n.Value)'''" }
+    $build += '--config', "target.$Target.rustflags=[$($flags -join ',')]"
     try { & cargo $build } finally { Remove-Item Env:RUSTC_BOOTSTRAP -ErrorAction SilentlyContinue }
 }
