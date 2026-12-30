@@ -101,6 +101,7 @@ struct Drag {
 pub struct AiPanel {
     brands: Brands,
     tiles: Vec<Tile>,
+    herdr: Option<crate::controls::herdr::HerdrStatus>,
     area: Option<RectF>,
     drag: Option<Drag>,
     floating: Option<String>,
@@ -114,6 +115,7 @@ impl Default for AiPanel {
         Self {
             brands: Brands::default(),
             tiles: tiles(&Default::default()),
+            herdr: None,
             area: None,
             drag: None,
             floating: None,
@@ -121,6 +123,22 @@ impl Default for AiPanel {
             last_step: None,
             animating: false,
         }
+    }
+}
+
+fn herdr_badge(st: &crate::controls::herdr::HerdrStatus) -> Option<String> {
+    if st.working > 0 && st.blocked > 0 {
+        Some(format!("{}/{}!", st.working, st.blocked))
+    } else if st.blocked > 0 {
+        Some(format!("{}!", st.blocked))
+    } else if st.error > 0 {
+        Some(format!("{}!", st.error))
+    } else if st.working > 0 {
+        Some(format!("{}", st.working))
+    } else if st.live > 0 {
+        Some(format!("{}", st.live))
+    } else {
+        None
     }
 }
 
@@ -171,9 +189,19 @@ fn same_area(a: RectF, b: RectF) -> bool {
 }
 
 impl AiPanel {
+    fn handle_event(&mut self, event: &AppEvent) -> bool {
+        if let AppEvent::Herdr(st) = event {
+            self.herdr = Some(st.clone());
+            return true;
+        }
+        false
+    }
+
     fn open_tile(&self, index: usize, ctx: &mut Ctx) {
         if let Some(item) = self.tiles.get(index) {
-            if super::is_site(&item.target) {
+            if item.key == super::HERDR_KEY {
+                crate::controls::herdr::open();
+            } else if super::is_site(&item.target) {
                 system::open(&item.target);
             } else if super::opens(&item.target) && !crate::taskbar::pins::invoke_item(&item.target) {
                 crate::log::debug("ai: the app did not start");
@@ -285,9 +313,34 @@ impl AiPanel {
             Face::Brand(brand) => self.brands.draw(p, *brand, logo),
             Face::App(source) => match crate::ui::app_icons::get(source) {
                 Some(bmp) => p.scaled_image(&bmp, logo),
-                None => p.icon(GLYPH_APP, logo, 22.0 + lift, theme.subtext),
+                None => {
+                    let glyph = if item.key == super::HERDR_KEY { '\u{E756}' } else { GLYPH_APP };
+                    p.icon(glyph, logo, 22.0 + lift, theme.subtext);
+                }
             },
             Face::Site => p.icon(GLYPH_SITE, logo, 22.0 + lift, theme.text),
+        }
+        if item.key == super::HERDR_KEY
+            && let Some(st) = &self.herdr
+            && let Some(badge) = herdr_badge(st)
+        {
+            let active = st.working > 0 || st.blocked > 0 || st.error > 0;
+            let (fill, ink) = if st.blocked > 0 || st.error > 0 {
+                (Rgba(0xFF, 0x9F, 0x0A, 0xFF), Rgba(0x10, 0x10, 0x12, 0xFF))
+            } else if st.working > 0 {
+                (theme.accent, Rgba(0x10, 0x10, 0x12, 0xFF))
+            } else {
+                (Rgba(theme.text.0, theme.text.1, theme.text.2, 0x26), theme.text)
+            };
+            if active && lift <= 0.01 {
+                p.round_rect_stroke(rect, radius, 1.0, Rgba(fill.0, fill.1, fill.2, 0x70));
+            }
+            let bs = TextStyle { size: 9.5, weight: 700, color: ink, align: Align::Center, ..TextStyle::default() };
+            let bh = 15.0;
+            let bw = (p.text_width(&badge, &bs).ceil() + 8.0).max(16.0);
+            let br = RectF { x: rect.x + rect.w - bw - 6.0, y: rect.y + 6.0, w: bw, h: bh };
+            p.round_rect(br, bh / 2.0, fill);
+            p.text(&badge, br, &bs);
         }
         let name = TextStyle { size: 11.0, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
         p.text(&item.name, RectF { y: y + logo_size + SPACE, h: LABEL_H, ..rect }, &name);
@@ -300,11 +353,22 @@ impl Panel for AiPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
-        self.tiles = tiles(&ctx.cfg.ai);
+        let herdr_app = crate::controls::herdr::find_app()
+            .map(|p| p.to_string_lossy().into_owned())
+            .or_else(|| crate::controls::herdr::available().then(|| "herdr-app.exe".to_string()));
+        self.tiles = super::tiles_with_herdr(&ctx.cfg.ai, herdr_app);
         self.drag = None;
         self.reset_motion();
         if self.tiles.iter().any(|item| matches!(item.face, Face::App(_))) {
             crate::ui::app_icons::start(ctx.tx.clone());
+        }
+        if self.tiles.iter().any(|item| item.key == super::HERDR_KEY) {
+            let tx = ctx.tx.clone();
+            crate::net::spawn("ai-herdr", move || {
+                if let Some((st, _)) = crate::controls::herdr::poll() {
+                    tx.send(AppEvent::Herdr(st));
+                }
+            });
         }
     }
 
@@ -452,8 +516,8 @@ impl Panel for AiPanel {
         false
     }
 
-    fn on_event(&mut self, _event: &AppEvent, _ctx: &mut Ctx) -> bool {
-        false
+    fn on_event(&mut self, event: &AppEvent, _ctx: &mut Ctx) -> bool {
+        self.handle_event(event)
     }
 }
 
@@ -565,6 +629,23 @@ mod tests {
         assert_eq!(panel.tiles[1].key, before[0]);
         panel.cancel_drag();
         assert_eq!(panel.tiles.iter().map(|item| item.key.clone()).collect::<Vec<_>>(), before);
+    }
+
+    #[test]
+    fn herdr_badge_formats_status_and_updates_on_event() {
+        use crate::controls::herdr::HerdrStatus;
+        assert_eq!(herdr_badge(&HerdrStatus::default()), None);
+        assert_eq!(herdr_badge(&HerdrStatus { live: 3, ..Default::default() }).as_deref(), Some("3"));
+        assert_eq!(herdr_badge(&HerdrStatus { live: 3, working: 2, ..Default::default() }).as_deref(), Some("2"));
+        assert_eq!(herdr_badge(&HerdrStatus { live: 3, error: 1, ..Default::default() }).as_deref(), Some("1!"));
+        assert_eq!(herdr_badge(&HerdrStatus { live: 3, blocked: 2, ..Default::default() }).as_deref(), Some("2!"));
+        assert_eq!(herdr_badge(&HerdrStatus { live: 4, working: 1, blocked: 2, error: 0 }).as_deref(), Some("1/2!"));
+
+        let mut panel = AiPanel::default();
+        let st = HerdrStatus { live: 2, working: 1, blocked: 1, error: 0 };
+        assert!(panel.handle_event(&AppEvent::Herdr(st.clone())));
+        assert_eq!(panel.herdr, Some(st));
+        assert!(!panel.handle_event(&AppEvent::ConfigChanged));
     }
 
     #[test]

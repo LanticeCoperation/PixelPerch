@@ -1963,7 +1963,8 @@ impl App {
             | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)
-            | AppEvent::Controls(_) => self.route_to_panels(&e),
+            | AppEvent::Controls(_)
+            | AppEvent::Herdr(_) => self.route_to_panels(&e),
             AppEvent::Volume { .. }
             | AppEvent::MicMuted(_)
             | AppEvent::CapsLock(_)

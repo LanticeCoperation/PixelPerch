@@ -38,6 +38,9 @@ pub const LINKS: [Link; 14] = [
     link("huggingchat", "HuggingChat", Brand::HuggingFace, "https://huggingface.co/chat/"),
 ];
 
+/// Stable key for the optional Herdr tile in `ai.order` and `ai.hidden`.
+pub const HERDR_KEY: &str = "herdr";
+
 /// The most tiles the tab has room for: three rows of seven.
 pub const MAX_TILES: usize = 21;
 
@@ -147,6 +150,29 @@ pub fn tiles(cfg: &AiCfg) -> Vec<Tile> {
         .collect()
 }
 
+/// The tiles the AI tab shows, plus the optional Herdr tile when installed
+/// on this PC and not hidden or already added by the user.
+pub fn tiles_with_herdr(cfg: &AiCfg, herdr_app: Option<String>) -> Vec<Tile> {
+    let mut out = tiles(cfg);
+    let Some(target) = herdr_app else { return out };
+    let already = out.iter().any(|t| t.key.eq_ignore_ascii_case(HERDR_KEY) || t.name.eq_ignore_ascii_case("herdr"));
+    if already || is_hidden(cfg, HERDR_KEY) || out.len() >= MAX_TILES {
+        return out;
+    }
+    let tile = Tile { key: HERDR_KEY.into(), name: "Herdr".into(), target: target.clone(), face: Face::App(target) };
+    match cfg.order.iter().position(|k| k.eq_ignore_ascii_case(HERDR_KEY)) {
+        Some(pos) => {
+            let at = out
+                .iter()
+                .position(|t| cfg.order.iter().position(|k| k.eq_ignore_ascii_case(&t.key)).is_none_or(|p| p > pos))
+                .unwrap_or(out.len());
+            out.insert(at, tile);
+        }
+        None => out.push(tile),
+    }
+    out
+}
+
 pub fn is_hidden(cfg: &AiCfg, id: &str) -> bool {
     cfg.hidden.iter().any(|h| h == id)
 }
@@ -217,9 +243,9 @@ pub fn from_paste(text: &str) -> Option<AiApp> {
 }
 
 /// Names that tell an AI assistant among the apps on this PC, as whole words.
-const ASSISTANTS: [&str; 22] = [
+const ASSISTANTS: [&str; 23] = [
     "chatgpt", "claude", "copilot", "gemini", "perplexity", "deepseek", "grok", "mistral", "le chat", "qwen", "kimi", "poe",
-    "lm studio", "ollama", "jan", "msty", "opencode", "gpt4all", "anythingllm", "chatbox", "cherry studio", "meta ai",
+    "lm studio", "ollama", "jan", "msty", "opencode", "gpt4all", "anythingllm", "chatbox", "cherry studio", "meta ai", "herdr",
 ];
 
 pub fn looks_like_assistant(name: &str) -> bool {
@@ -370,5 +396,28 @@ mod tests {
         let saved = ["chatgpt", "poe", "claude"].map(String::from);
         let shown = ["claude", "chatgpt", "gemini"].map(String::from);
         assert_eq!(reordered(&saved, &shown), ["claude", "poe", "chatgpt", "gemini"]);
+    }
+
+    #[test]
+    fn tiles_with_herdr_respects_availability_hidden_order_and_duplicates() {
+        let path = r"C:\Apps\herdr-app.exe".to_string();
+        let cfg = AiCfg::default();
+        assert_eq!(tiles_with_herdr(&cfg, None), tiles(&cfg));
+
+        let with = tiles_with_herdr(&cfg, Some(path.clone()));
+        assert_eq!(with.last().map(|t| (t.key.as_str(), t.name.as_str())), Some((HERDR_KEY, "Herdr")));
+        assert_eq!(with.last().unwrap().face, Face::App(path.clone()));
+
+        let hidden = AiCfg { hidden: vec![HERDR_KEY.into()], ..Default::default() };
+        assert!(!tiles_with_herdr(&hidden, Some(path.clone())).iter().any(|t| t.key == HERDR_KEY));
+
+        let ordered = AiCfg { order: vec!["claude".into(), HERDR_KEY.into(), "chatgpt".into()], ..Default::default() };
+        let ord_tiles = tiles_with_herdr(&ordered, Some(path.clone()));
+        assert_eq!(ord_tiles[0].key, "claude");
+        assert_eq!(ord_tiles[1].key, HERDR_KEY);
+        assert_eq!(ord_tiles[2].key, "chatgpt");
+
+        let dup = AiCfg { apps: vec![app("Herdr", &path)], ..Default::default() };
+        assert_eq!(tiles_with_herdr(&dup, Some(path)).iter().filter(|t| t.name.eq_ignore_ascii_case("herdr")).count(), 1);
     }
 }
