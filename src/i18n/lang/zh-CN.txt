@@ -162,6 +162,7 @@ Disk Management	磁盘管理
 Display	屏幕
 Do not disturb	请勿打扰
 Do you like PixelPerch?	喜欢 PixelPerch 吗？
+Done	已完成
 Down and up beside the icon, every second	在图标旁显示下载和上传速度，每秒更新
 Drag all	全部拖动
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	拖动选择区域，或单击窗口  ·  Enter 截取全部  ·  Esc
@@ -179,6 +180,7 @@ End task	结束任务
 Energy saver	节能模式
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter 打开  ·  Ctrl+Enter 显示所在文件夹  ·  Esc 关闭
 Environment variables	环境变量
+Error	错误
 Events from the calendars you use	来自你所用日历的日程
 Every screen	所有屏幕
 Everything that changed in each version	每个版本的全部更新
@@ -253,6 +255,7 @@ Icon zoom	图标放大
 Icons by the clock	时钟旁的图标
 Icons grow under the pointer	指针下方的图标会放大
 Icons on a side dock	侧边程序坞上的图标
+Idle	空闲
 Images	图片
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	在文件资源管理器和桌面中；方向键切换，空格键或 Esc 关闭
 In {} days	{} 天后
@@ -377,6 +380,7 @@ No Wi-Fi adapter	没有 WLAN 适配器
 No app has an icon there now.	目前没有应用在那里显示图标。
 No app is playing sound	没有应用在播放声音
 No app matches	没有匹配的应用
+No live agents	没有运行中的代理
 No lyrics for this track	此曲目没有歌词
 No matches	无匹配项
 No more fit	已满
@@ -441,6 +445,7 @@ Only that screen's	仅该屏幕上的
 Opacity	不透明度
 Open	打开
 Open Google Calendar's settings with the button below.	使用下面的按钮打开 Google 日历的设置。
+Open Herdr	打开 Herdr
 Open Outlook's shared calendar settings with the button below.	使用下面的按钮打开 Outlook 的共享日历设置。
 Open PixelPerch when you sign in	登录时打开 PixelPerch
 Open Todoist's integration settings with the button below.	使用下面的按钮打开 Todoist 的集成设置。
@@ -738,6 +743,7 @@ Volume per app	按应用调节音量
 Volume with the wheel	用滚轮调节音量
 Volume, Wi-Fi and more in one click	一键调整音量、Wi-Fi 等
 Wait for this one first	请先等待当前任务完成
+Waiting for input	等待输入
 Wallpaper	壁纸
 Wallpapers	壁纸
 Weather	天气
@@ -803,6 +809,7 @@ With more than one screen	有多个屏幕时
 With the Windows key too	也用 Windows 键打开
 Without it, right-click the island for Settings and Quit	关闭后，右键单击岛以打开设置和退出
 Without it, the strip lights up only under the pointer	关闭后，该区域仅在指针经过时亮起
+Working	运行中
 Working on it…	正在处理…
 Write something down…	写点什么…
 W{}	第 {} 周

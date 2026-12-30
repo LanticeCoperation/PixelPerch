@@ -58,6 +58,8 @@ pub enum ControlAction {
     BtConnect(String, bool),
     Access(AccessItem, bool),
     Project(ProjectMode),
+    /// Open or focus the Herdr desktop app.
+    OpenHerdr,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -67,6 +69,7 @@ pub enum DetailKind {
     Accessibility,
     Project,
     Cast,
+    Herdr,
 }
 
 /// Everything the tab shows. `None` means the PC doesn't have that control.
@@ -101,6 +104,9 @@ pub struct ControlsState {
     pub access: AccessState,
     pub project: Option<ProjectMode>,
     pub cast_targets: Vec<String>,
+    /// Present when Herdr (`herdr-app` or `hc`) is installed on this PC.
+    pub herdr: Option<super::herdr::HerdrStatus>,
+    pub herdr_terminals: Vec<super::herdr::HerdrTerminal>,
     /// The open list has been read at least once.
     pub list_ready: bool,
     /// Windows has been asked for the page's list for long and not answered
@@ -207,6 +213,8 @@ struct Devices {
     access: AccessState,
     project: Option<ProjectMode>,
     cast: Vec<String>,
+    herdr: Option<super::herdr::HerdrStatus>,
+    herdr_terminals: Vec<super::herdr::HerdrTerminal>,
     list_ready: bool,
     list_slow: bool,
     /// Why the open page's list couldn't be read (e.g. location is off).
@@ -262,11 +270,25 @@ impl Devices {
         self.wifi.as_ref()
     }
 
+    fn refresh_herdr(&mut self) {
+        match super::herdr::poll() {
+            Some((st, terms)) => {
+                self.herdr = Some(st);
+                self.herdr_terminals = terms;
+            }
+            None => {
+                self.herdr = None;
+                self.herdr_terminals.clear();
+            }
+        }
+    }
+
     /// Re-reads the open page; `force` rescans Wi-Fi now.
     fn refresh_list(&mut self, force: bool) {
         match self.detail {
             Some(DetailKind::Accessibility) => self.access = access::read(&mut self.procs),
             Some(DetailKind::Project) => self.project = project::current(),
+            Some(DetailKind::Herdr) => self.refresh_herdr(),
             Some(kind) => {
                 if let Some(list) = self.ask(kind, force) {
                     self.take(list);
@@ -329,7 +351,7 @@ impl Devices {
                 List::Bluetooth(bluetooth::devices())
             })),
             DetailKind::Cast => Some(Box::new(|| List::Cast(network::cast_targets()))),
-            DetailKind::Accessibility | DetailKind::Project => None,
+            DetailKind::Accessibility | DetailKind::Project | DetailKind::Herdr => None,
         }
     }
 
@@ -392,6 +414,8 @@ fn run(tx: &EventSender, rx: &Receiver<ControlAction>) {
         access: AccessState::default(),
         project: None,
         cast: Vec::new(),
+        herdr: None,
+        herdr_terminals: Vec::new(),
         list_ready: false,
         list_slow: false,
         list_error: None,
@@ -401,6 +425,7 @@ fn run(tx: &EventSender, rx: &Receiver<ControlAction>) {
         known: Vec::new(),
     };
     d.brightness = d.display.brightness();
+    d.refresh_herdr();
     let mut answered = 0;
     let mut last = read(&mut d, answered, None);
     tx.send(AppEvent::Controls(last.clone()));
@@ -412,6 +437,7 @@ fn run(tx: &EventSender, rx: &Receiver<ControlAction>) {
             Err(RecvTimeoutError::Timeout) => {
                 d.display.follow_monitors();
                 d.brightness = d.display.brightness().or_else(|| d.display.look_again()).or(d.brightness);
+                d.refresh_herdr();
                 d.refresh_list(false);
                 let now = read(&mut d, answered, None);
                 if now != last {
@@ -539,6 +565,10 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
             d.refresh_list(false);
             r
         }
+        ControlAction::OpenHerdr => {
+            super::herdr::open();
+            Ok(())
+        }
     }
 }
 
@@ -599,6 +629,8 @@ fn read(d: &mut Devices, answered: u64, error: Option<String>) -> ControlsState 
         access: d.access.clone(),
         project: d.project,
         cast_targets: d.cast.clone(),
+        herdr: d.herdr.clone(),
+        herdr_terminals: d.herdr_terminals.clone(),
         list_ready: d.list_ready,
         list_slow: d.list_slow,
         answered,

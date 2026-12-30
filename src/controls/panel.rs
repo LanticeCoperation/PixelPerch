@@ -41,6 +41,7 @@ pub enum TileId {
     Cast,
     Project,
     Mic,
+    Herdr,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -76,6 +77,7 @@ pub enum CtlAction {
     AccessRow(AccessItem),
     ProjectRow(ProjectMode),
     CastRow,
+    OpenHerdr,
 }
 
 /// What sits at the right end of a page row.
@@ -188,6 +190,29 @@ fn cast_rows(st: &ControlsState) -> Vec<DetailRow> {
     st.cast_targets.iter().map(|n| row('\u{EC15}', n, None, false, RowControl::None, Some(CtlAction::CastRow))).collect()
 }
 
+fn herdr_state_label(state: &str) -> &'static str {
+    match state {
+        "blocked" => tr("Waiting for input"),
+        "error" => tr("Error"),
+        "working" => tr("Working"),
+        "done" => tr("Done"),
+        _ => tr("Idle"),
+    }
+}
+
+fn herdr_rows(st: &ControlsState) -> Vec<DetailRow> {
+    st.herdr_terminals
+        .iter()
+        .map(|t| {
+            let glyph = if t.state == "blocked" || t.state == "error" { '\u{E7BA}' } else { '\u{E756}' };
+            let label = herdr_state_label(&t.state);
+            let sub = if t.msg.is_empty() { label.to_string() } else { format!("{label} \u{00B7} {}", t.msg) };
+            let selected = t.state == "working" || t.state == "blocked" || t.state == "error";
+            row(glyph, &t.title, Some(sub), selected, RowControl::None, Some(CtlAction::OpenHerdr))
+        })
+        .collect()
+}
+
 /// The rows of an in-island page for the current state.
 pub fn detail_rows(kind: DetailKind, st: &ControlsState, pending: Option<&str>) -> Vec<DetailRow> {
     match kind {
@@ -196,6 +221,7 @@ pub fn detail_rows(kind: DetailKind, st: &ControlsState, pending: Option<&str>) 
         DetailKind::Accessibility => access_rows(st),
         DetailKind::Project => project_rows(st),
         DetailKind::Cast => cast_rows(st),
+        DetailKind::Herdr => herdr_rows(st),
     }
 }
 
@@ -206,6 +232,7 @@ fn detail_title(kind: DetailKind) -> &'static str {
         DetailKind::Accessibility => tr("Accessibility"),
         DetailKind::Project => tr("Project"),
         DetailKind::Cast => tr("Cast"),
+        DetailKind::Herdr => "Herdr",
     }
 }
 
@@ -216,6 +243,7 @@ fn detail_link(kind: DetailKind) -> (&'static str, &'static str) {
         DetailKind::Bluetooth => (tr("More Bluetooth settings"), "ms-settings:bluetooth"),
         DetailKind::Accessibility => (tr("More accessibility settings"), "ms-settings:easeofaccess"),
         DetailKind::Project | DetailKind::Cast => (tr("More display settings"), "ms-settings:display"),
+        DetailKind::Herdr => (tr("Open Herdr"), ""),
     }
 }
 
@@ -226,6 +254,7 @@ fn detail_empty(kind: DetailKind, st: &ControlsState) -> &'static str {
             tr("Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.")
         }
         DetailKind::Wifi if !st.list_ready => tr("Looking… Windows may ask for your location first"),
+        DetailKind::Herdr => tr("No live agents"),
         _ if !st.list_ready => tr("Looking…"),
         DetailKind::Wifi if st.wifi == Some(false) => tr("Wi-Fi is off"),
         DetailKind::Wifi if location_off(kind, st) => tr(LOCATION_OFF),
@@ -252,6 +281,9 @@ const TROUBLESHOOT: &str = "ms-settings:troubleshoot";
 
 /// A button under the empty page's text: (label, Windows page).
 fn detail_help(kind: DetailKind, st: &ControlsState) -> Option<(&'static str, &'static str)> {
+    if kind == DetailKind::Herdr {
+        return Some((tr("Open Herdr"), ""));
+    }
     if location_off(kind, st) {
         return Some((tr("Location"), LOCATION_PAGE));
     }
@@ -265,6 +297,7 @@ fn detail_kind_of(id: TileId) -> Option<DetailKind> {
         TileId::Accessibility => DetailKind::Accessibility,
         TileId::Project => DetailKind::Project,
         TileId::Cast => DetailKind::Cast,
+        TileId::Herdr => DetailKind::Herdr,
         _ => return None,
     })
 }
@@ -409,7 +442,7 @@ pub fn tiles(st: &ControlsState) -> Vec<TileSpec> {
         Some(m) => switch(Some(!m)),
         None => TileState::Missing,
     };
-    vec![
+    let mut list = vec![
         t(TileId::Wifi, '\u{E701}', wifi_label, switch(st.wifi), TileKind::Split),
         TileSpec { id: TileId::Bluetooth, glyph: '\u{E702}', label: bt_label, suffix: bt_suffix, state: switch(st.bluetooth), kind: TileKind::Split },
         t(TileId::Airplane, '\u{E709}', tr("Airplane mode"), switch(st.airplane), TileKind::Switch),
@@ -422,7 +455,13 @@ pub fn tiles(st: &ControlsState) -> Vec<TileSpec> {
         t(TileId::Cast, '\u{EC15}', tr("Cast"), TileState::Off, TileKind::Open(true)),
         t(TileId::Project, '\u{EBC6}', tr("Project"), TileState::Off, TileKind::Open(true)),
         t(TileId::Mic, if st.mic_muted == Some(true) { '\u{EC54}' } else { '\u{E720}' }, tr("Microphone"), mic, TileKind::Switch),
-    ]
+    ];
+    if let Some(h) = &st.herdr {
+        let (label, suffix) = super::herdr::tile_label(h);
+        let state = if h.working > 0 || h.blocked > 0 || h.error > 0 { TileState::On } else { TileState::Off };
+        list.insert(2, TileSpec { id: TileId::Herdr, glyph: '\u{E756}', label, suffix, state, kind: TileKind::Split });
+    }
+    list
 }
 
 /// What this PC doesn't have goes to the end; the rest keeps its order.
@@ -451,6 +490,7 @@ fn flip(st: &mut ControlsState, id: TileId) -> Option<ControlAction> {
             st.live_captions = !st.live_captions;
             ControlAction::LiveCaptions(st.live_captions)
         }
+        TileId::Herdr => ControlAction::OpenHerdr,
         TileId::Accessibility | TileId::Cast | TileId::Project => return None,
     })
 }
@@ -855,7 +895,7 @@ impl ControlsPanel {
             let x = lr.x + lr.w + 12.0;
             p.text(tr(e), RectF { x, w: foot.x + foot.w - 36.0 - x, ..foot }, &et);
         }
-        if matches!(kind, DetailKind::Wifi | DetailKind::Bluetooth | DetailKind::Cast) {
+        if matches!(kind, DetailKind::Wifi | DetailKind::Bluetooth | DetailKind::Cast | DetailKind::Herdr) {
             let rr = RectF { x: foot.x + foot.w - 26.0, w: 26.0, ..foot };
             p.icon(GLYPH_REFRESH, rr, 12.0, theme.subtext);
             hits.push(HitRegion { rect: rr, action: Action::Ctl(CtlAction::Rescan), drag: false });
@@ -1283,15 +1323,27 @@ impl Panel for ControlsPanel {
             }
             CtlAction::MoreSettings => {
                 if let Some(kind) = self.detail {
-                    self.act(ControlAction::Open(detail_link(kind).1));
+                    if kind == DetailKind::Herdr {
+                        self.act(ControlAction::OpenHerdr);
+                    } else {
+                        self.act(ControlAction::Open(detail_link(kind).1));
+                    }
                 }
                 false
             }
             CtlAction::Help => {
-                let help = self.detail.zip(self.state.as_ref()).and_then(|(kind, st)| detail_help(kind, st));
-                if let Some((_, page)) = help {
-                    self.act(ControlAction::Open(page));
+                if self.detail == Some(DetailKind::Herdr) {
+                    self.act(ControlAction::OpenHerdr);
+                } else {
+                    let help = self.detail.zip(self.state.as_ref()).and_then(|(kind, st)| detail_help(kind, st));
+                    if let Some((_, page)) = help {
+                        self.act(ControlAction::Open(page));
+                    }
                 }
+                false
+            }
+            CtlAction::OpenHerdr => {
+                self.act(ControlAction::OpenHerdr);
                 false
             }
             CtlAction::WifiRow(_) | CtlAction::BtRow(_) | CtlAction::AccessRow(_) | CtlAction::ProjectRow(_) | CtlAction::CastRow => {
@@ -1657,6 +1709,29 @@ mod tests {
         let order = present_first(tiles(c.state.as_ref().unwrap()));
         let ids: Vec<TileId> = order.iter().take(5).map(|t| t.id).collect();
         assert_eq!(ids, [TileId::Accessibility, TileId::LiveCaptions, TileId::Cast, TileId::Project, TileId::Wifi]);
+    }
+
+    #[test]
+    fn herdr_tile_sits_on_page_one_and_lists_live_agents() {
+        use super::super::herdr::{HerdrStatus, HerdrTerminal};
+        let mut st = state();
+        st.herdr = Some(HerdrStatus { live: 2, working: 1, blocked: 1, error: 0 });
+        st.herdr_terminals = vec![
+            HerdrTerminal { address: "t1".into(), title: "api / 1".into(), state: "blocked".into(), msg: "Allow edit".into() },
+            HerdrTerminal { address: "t2".into(), title: "web / 1".into(), state: "working".into(), msg: String::new() },
+        ];
+        let all = tiles(&st);
+        assert_eq!(all[2].id, TileId::Herdr);
+        assert_eq!(all[2].state, TileState::On);
+        assert_eq!(all[2].suffix.as_deref(), Some(" \u{00B7} 1/1!"));
+        assert_eq!(flip(&mut st, TileId::Herdr), Some(ControlAction::OpenHerdr));
+        assert_eq!(detail_kind_of(TileId::Herdr), Some(DetailKind::Herdr));
+        let rows = detail_rows(DetailKind::Herdr, &st, None);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].title, "api / 1");
+        assert_eq!(rows[0].sub.as_deref(), Some("Waiting for input \u{00B7} Allow edit"));
+        assert!(rows[0].selected);
+        assert_eq!(rows[1].sub.as_deref(), Some("Working"));
     }
 
     #[test]

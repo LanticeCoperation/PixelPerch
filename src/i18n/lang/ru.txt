@@ -162,6 +162,7 @@ Disk Management	Управление дисками
 Display	Дисплей
 Do not disturb	Не беспокоить
 Do you like PixelPerch?	Вам нравится PixelPerch?
+Done	Готово
 Down and up beside the icon, every second	Загрузка и отдача рядом со значком, каждую секунду
 Drag all	Перетащить все
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Выделите область или щелкните окно  ·  Enter — весь экран  ·  Esc
@@ -179,6 +180,7 @@ End task	Снять задачу
 Energy saver	Экономия энергии
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter — открыть  ·  Ctrl+Enter — показать папку  ·  Esc — закрыть
 Environment variables	Переменные среды
+Error	Ошибка
 Events from the calendars you use	События из ваших календарей
 Every screen	Все экраны
 Everything that changed in each version	Всё, что изменилось в каждой версии
@@ -253,6 +255,7 @@ Icon zoom	Увеличение значков
 Icons by the clock	Значки рядом с часами
 Icons grow under the pointer	Значки увеличиваются под указателем
 Icons on a side dock	Значки на боковой панели
+Idle	Ожидание
 Images	Изображения
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	В проводнике и на рабочем столе; стрелки — дальше, Пробел или Esc — закрыть
 In {} days	Через {} дн.
@@ -377,6 +380,7 @@ No Wi-Fi adapter	Нет адаптера Wi-Fi
 No app has an icon there now.	Сейчас там нет значков приложений.
 No app is playing sound	Ни одно приложение не воспроизводит звук
 No app matches	Нет подходящих приложений
+No live agents	Нет активных агентов
 No lyrics for this track	Нет текста для этой песни
 No matches	Нет совпадений
 No more fit	Больше не помещается
@@ -441,6 +445,7 @@ Only that screen's	Только этого экрана
 Opacity	Непрозрачность
 Open	Открыть
 Open Google Calendar's settings with the button below.	Откройте настройки Google Календаря кнопкой ниже.
+Open Herdr	Открыть Herdr
 Open Outlook's shared calendar settings with the button below.	Откройте параметры общих календарей Outlook кнопкой ниже.
 Open PixelPerch when you sign in	Открывать PixelPerch при входе в систему
 Open Todoist's integration settings with the button below.	Откройте настройки интеграций Todoist кнопкой ниже.
@@ -738,6 +743,7 @@ Volume per app	Громкость приложений
 Volume with the wheel	Громкость колёсиком
 Volume, Wi-Fi and more in one click	Громкость, Wi-Fi и другое в один щелчок
 Wait for this one first	Сначала дождитесь завершения этого
+Waiting for input	Ожидание ввода
 Wallpaper	Обои
 Wallpapers	Обои
 Weather	Погода
@@ -803,6 +809,7 @@ With more than one screen	При нескольких экранах
 With the Windows key too	И клавишей Windows
 Without it, right-click the island for Settings and Quit	Без него щёлкните остров правой кнопкой для настроек и выхода
 Without it, the strip lights up only under the pointer	Без неё полоса подсвечивается только под указателем
+Working	Работает
 Working on it…	Выполняется…
 Write something down…	Запишите что-нибудь…
 W{}	Нед. {}

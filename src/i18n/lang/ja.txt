@@ -162,6 +162,7 @@ Disk Management	ディスクの管理
 Display	ディスプレイ
 Do not disturb	応答不可
 Do you like PixelPerch?	PixelPerch を気に入っていただけましたか?
+Done	完了
 Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
 Drag all	すべてドラッグ
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	範囲をドラッグするか、ウィンドウをクリック  ·  Enter で全体  ·  Esc
@@ -179,6 +180,7 @@ End task	タスクの終了
 Energy saver	省エネ機能
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter で開く  ·  Ctrl+Enter でフォルダーを表示  ·  Esc で閉じる
 Environment variables	環境変数
+Error	エラー
 Events from the calendars you use	使っているカレンダーの予定
 Every screen	すべての画面
 Everything that changed in each version	各バージョンで変わったこと
@@ -253,6 +255,7 @@ Icon zoom	アイコンの拡大
 Icons by the clock	時計の横のアイコン
 Icons grow under the pointer	ポインターの下のアイコンが大きくなります
 Icons on a side dock	サイドのDockのアイコン
+Idle	待機中
 Images	画像
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	エクスプローラーとデスクトップで。矢印キーで次へ、Space または Esc で閉じる
 In {} days	{} 日後
@@ -377,6 +380,7 @@ No Wi-Fi adapter	Wi-Fi アダプターがありません
 No app has an icon there now.	今そこにアイコンのあるアプリはありません。
 No app is playing sound	音を再生しているアプリはありません
 No app matches	一致するアプリはありません
+No live agents	稼働中のエージェントはありません
 No lyrics for this track	この曲の歌詞はありません
 No matches	一致する項目はありません
 No more fit	いっぱいです
@@ -441,6 +445,7 @@ Only that screen's	その画面のアプリのみ
 Opacity	不透明度
 Open	開く
 Open Google Calendar's settings with the button below.	下のボタンで Google カレンダーの設定を開きます。
+Open Herdr	Herdr を開く
 Open Outlook's shared calendar settings with the button below.	下のボタンで Outlook の共有カレンダーの設定を開きます。
 Open PixelPerch when you sign in	サインイン時に PixelPerch を開く
 Open Todoist's integration settings with the button below.	下のボタンで Todoist の連携設定を開きます。
@@ -738,6 +743,7 @@ Volume per app	アプリごとの音量
 Volume with the wheel	ホイールで音量調節
 Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
 Wait for this one first	この処理が終わるまでお待ちください
+Waiting for input	入力待ち
 Wallpaper	壁紙
 Wallpapers	壁紙
 Weather	天気
@@ -803,6 +809,7 @@ With more than one screen	複数の画面があるとき
 With the Windows key too	Windows キーでも開く
 Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
 Without it, the strip lights up only under the pointer	オフにすると、ポインターを合わせたときだけ光ります
+Working	実行中
 Working on it…	処理中…
 Write something down…	何か書き留めましょう…
 W{}	第 {} 週

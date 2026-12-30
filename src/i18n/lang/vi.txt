@@ -162,6 +162,7 @@ Disk Management	Quản lý ổ đĩa
 Display	Hiển thị
 Do not disturb	Không làm phiền
 Do you like PixelPerch?	Bạn có thích PixelPerch không?
+Done	Xong
 Down and up beside the icon, every second	Tốc độ tải xuống và tải lên cạnh biểu tượng được cập nhật mỗi giây
 Drag all	Kéo tất cả
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Kéo chọn một vùng, hoặc nhấp vào cửa sổ  ·  Enter chụp toàn bộ  ·  Esc
@@ -179,6 +180,7 @@ End task	Kết thúc tác vụ
 Energy saver	Trình tiết kiệm năng lượng
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter để mở  ·  Ctrl+Enter hiện thư mục  ·  Esc để đóng
 Environment variables	Biến môi trường
+Error	Lỗi
 Events from the calendars you use	Sự kiện từ các lịch bạn dùng
 Every screen	Mọi màn hình
 Everything that changed in each version	Mọi thay đổi trong từng phiên bản
@@ -253,6 +255,7 @@ Icon zoom	Phóng to biểu tượng
 Icons by the clock	Biểu tượng cạnh đồng hồ
 Icons grow under the pointer	Biểu tượng phóng to dưới con trỏ
 Icons on a side dock	Biểu tượng trên dock cạnh
+Idle	Rảnh
 Images	Ảnh
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Trong Explorer và trên màn hình nền; phím mũi tên để chuyển tiếp, Space hoặc Esc để đóng
 In {} days	Sau {} ngày
@@ -377,6 +380,7 @@ No Wi-Fi adapter	Không có bộ điều hợp Wi-Fi
 No app has an icon there now.	Hiện không có ứng dụng nào có biểu tượng ở đó.
 No app is playing sound	Không có ứng dụng nào đang phát âm thanh
 No app matches	Không có ứng dụng nào khớp
+No live agents	Không có tác nhân đang chạy
 No lyrics for this track	Không có lời cho bài hát này
 No matches	Không có kết quả khớp
 No more fit	Không còn chỗ chứa thêm
@@ -441,6 +445,7 @@ Only that screen's	Chỉ của màn hình đó
 Opacity	Độ mờ đục
 Open	Mở
 Open Google Calendar's settings with the button below.	Mở cài đặt Google Calendar bằng nút bên dưới.
+Open Herdr	Mở Herdr
 Open Outlook's shared calendar settings with the button below.	Mở cài đặt lịch chia sẻ của Outlook bằng nút bên dưới.
 Open PixelPerch when you sign in	Mở PixelPerch khi bạn đăng nhập
 Open Todoist's integration settings with the button below.	Mở cài đặt tích hợp của Todoist bằng nút bên dưới.
@@ -738,6 +743,7 @@ Volume per app	Âm lượng theo ứng dụng
 Volume with the wheel	Chỉnh âm lượng bằng con lăn
 Volume, Wi-Fi and more in one click	Âm lượng, Wi-Fi và hơn thế trong một cú nhấp
 Wait for this one first	Hãy đợi mục này xong trước
+Waiting for input	Đang chờ nhập
 Wallpaper	Hình nền
 Wallpapers	Hình nền
 Weather	Thời tiết
@@ -803,6 +809,7 @@ With more than one screen	Khi có nhiều hơn một màn hình
 With the Windows key too	Cả bằng phím Windows
 Without it, right-click the island for Settings and Quit	Khi tắt, nhấp chuột phải vào đảo để mở Cài đặt và Thoát
 Without it, the strip lights up only under the pointer	Nếu không bật, dải chỉ sáng lên dưới con trỏ
+Working	Đang làm việc
 Working on it…	Đang xử lý…
 Write something down…	Ghi gì đó xuống…
 W{}	Tuần {}

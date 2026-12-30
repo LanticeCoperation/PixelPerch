@@ -162,6 +162,7 @@ Disk Management	磁碟管理
 Display	螢幕
 Do not disturb	請勿打擾
 Do you like PixelPerch?	喜歡 PixelPerch 嗎？
+Done	已完成
 Down and up beside the icon, every second	在圖示旁顯示下載和上傳速度，每秒更新
 Drag all	全部拖曳
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	拖曳選擇區域，或按一下視窗  ·  Enter 擷取全部  ·  Esc
@@ -179,6 +180,7 @@ End task	結束任務
 Energy saver	節能模式
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter 開啟  ·  Ctrl+Enter 顯示所在資料夾  ·  Esc 關閉
 Environment variables	環境變數
+Error	錯誤
 Events from the calendars you use	來自你所用行事曆的活動
 Every screen	所有螢幕
 Everything that changed in each version	每個版本的所有變更
@@ -253,6 +255,7 @@ Icon zoom	圖示放大
 Icons by the clock	時鐘旁的圖示
 Icons grow under the pointer	指標下方的圖示會放大
 Icons on a side dock	側邊工作列上的圖示
+Idle	閒置
 Images	圖片
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	在檔案檔案總管和桌面中；方向鍵切換，空白鍵或 Esc 關閉
 In {} days	{} 天後
@@ -377,6 +380,7 @@ No Wi-Fi adapter	沒有 Wi-Fi 介面卡
 No app has an icon there now.	目前沒有應用程式在那裡顯示圖示。
 No app is playing sound	沒有應用程式在播放聲音
 No app matches	沒有相符的應用程式
+No live agents	沒有執行中的代理
 No lyrics for this track	此曲目沒有歌詞
 No matches	無相符的結果
 No more fit	已滿
@@ -441,6 +445,7 @@ Only that screen's	僅該螢幕上的
 Opacity	不透明度
 Open	開啟
 Open Google Calendar's settings with the button below.	使用下方的按鈕開啟 Google 日曆的設定。
+Open Herdr	開啟 Herdr
 Open Outlook's shared calendar settings with the button below.	使用下方的按鈕開啟 Outlook 的共用行事曆設定。
 Open PixelPerch when you sign in	登入時開啟 PixelPerch
 Open Todoist's integration settings with the button below.	使用下方的按鈕開啟 Todoist 的整合設定。
@@ -738,6 +743,7 @@ Volume per app	依應用程式調整音量
 Volume with the wheel	用滾輪調整音量
 Volume, Wi-Fi and more in one click	一鍵調整音量、Wi-Fi 等
 Wait for this one first	請先等待目前的工作完成
+Waiting for input	等待輸入
 Wallpaper	桌布
 Wallpapers	桌布
 Weather	天氣
@@ -803,6 +809,7 @@ With more than one screen	有多個螢幕時
 With the Windows key too	也用 Windows 鍵開啟
 Without it, right-click the island for Settings and Quit	關閉後，在靈動島上按右鍵即可開啟設定或結束程式
 Without it, the strip lights up only under the pointer	關閉後，該區域僅在指標經過時亮起
+Working	執行中
 Working on it…	正在處理…
 Write something down…	寫點什麼…
 W{}	第 {} 週

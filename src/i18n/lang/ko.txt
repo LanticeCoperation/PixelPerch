@@ -162,6 +162,7 @@ Disk Management	디스크 관리
 Display	디스플레이
 Do not disturb	방해 금지
 Do you like PixelPerch?	PixelPerch가 마음에 드시나요?
+Done	완료
 Down and up beside the icon, every second	아이콘 옆에 다운로드와 업로드를 매초 표시
 Drag all	모두 끌기
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	영역을 드래그하거나 창을 클릭  ·  Enter: 전체 화면  ·  Esc
@@ -179,6 +180,7 @@ End task	작업 끝내기
 Energy saver	에너지 절약
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: 열기  ·  Ctrl+Enter: 폴더 표시  ·  Esc: 닫기
 Environment variables	환경 변수
+Error	오류
 Events from the calendars you use	사용하는 캘린더의 일정
 Every screen	모든 화면
 Everything that changed in each version	버전마다 바뀐 모든 것
@@ -253,6 +255,7 @@ Icon zoom	아이콘 확대
 Icons by the clock	시계 옆 아이콘
 Icons grow under the pointer	포인터 아래의 아이콘이 커집니다
 Icons on a side dock	측면 독의 아이콘
+Idle	대기 중
 Images	이미지
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	파일 탐색기와 바탕 화면에서 사용, 화살표 키로 이동, Space 또는 Esc로 닫기
 In {} days	{}일 후
@@ -377,6 +380,7 @@ No Wi-Fi adapter	Wi-Fi 어댑터 없음
 No app has an icon there now.	지금 그곳에 아이콘이 있는 앱이 없습니다.
 No app is playing sound	소리를 내는 앱이 없습니다
 No app matches	일치하는 앱 없음
+No live agents	실행 중인 에이전트가 없습니다
 No lyrics for this track	이 곡의 가사가 없습니다
 No matches	일치 항목 없음
 No more fit	더 이상 추가할 수 없음
@@ -441,6 +445,7 @@ Only that screen's	해당 화면의 앱만
 Opacity	불투명도
 Open	열기
 Open Google Calendar's settings with the button below.	아래 단추로 Google Calendar 설정을 여세요.
+Open Herdr	Herdr 열기
 Open Outlook's shared calendar settings with the button below.	아래 단추로 Outlook의 공유 캘린더 설정을 여세요.
 Open PixelPerch when you sign in	로그인할 때 PixelPerch 열기
 Open Todoist's integration settings with the button below.	아래 단추로 Todoist의 통합 설정을 여세요.
@@ -738,6 +743,7 @@ Volume per app	앱별 볼륨
 Volume with the wheel	휠로 볼륨 조절
 Volume, Wi-Fi and more in one click	볼륨, Wi-Fi 등을 한 번의 클릭으로
 Wait for this one first	먼저 이 작업이 끝날 때까지 기다리세요
+Waiting for input	입력 대기 중
 Wallpaper	배경 화면
 Wallpapers	배경 화면
 Weather	날씨
@@ -803,6 +809,7 @@ With more than one screen	화면이 두 개 이상일 때
 With the Windows key too	Windows 키로도 열기
 Without it, right-click the island for Settings and Quit	없으면 아일랜드를 마우스 오른쪽 단추로 클릭해 설정과 종료
 Without it, the strip lights up only under the pointer	끄면 포인터를 올렸을 때만 표시됩니다
+Working	작업 중
 Working on it…	처리 중…
 Write something down…	메모를 입력하세요…
 W{}	{}주차

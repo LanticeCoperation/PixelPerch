@@ -162,6 +162,7 @@ Disk Management	Disk Yönetimi
 Display	Ekran
 Do not disturb	Rahatsız etmeyin
 Do you like PixelPerch?	PixelPerch'ü beğendiniz mi?
+Done	Tamamlandı
 Down and up beside the icon, every second	İndirme ve yükleme hızları simgenin yanında her saniye güncellenir
 Drag all	Tümünü sürükle
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Alan seçin veya pencereye tıklayın  ·  Enter tüm ekranı yakalar  ·  Esc
@@ -179,6 +180,7 @@ End task	Görevi sonlandır
 Energy saver	Enerji tasarrufu
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter açar  ·  Ctrl+Enter klasörü gösterir  ·  Esc kapatır
 Environment variables	Ortam değişkenleri
+Error	Hata
 Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
 Every screen	Her ekran
 Everything that changed in each version	Her sürümde değişen her şey
@@ -253,6 +255,7 @@ Icon zoom	Simge yakınlaştırma
 Icons by the clock	Saatin yanındaki simgeler
 Icons grow under the pointer	Simgeler işaretçinin altında büyür
 Icons on a side dock	Dikey dock'ta simgeler
+Idle	Boşta
 Images	Resimler
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Dosya Gezgini'nde ve masaüstünde; ok tuşlarıyla ilerlenir, Space veya Esc kapatır
 In {} days	{} gün sonra
@@ -377,6 +380,7 @@ No Wi-Fi adapter	Wi-Fi bağdaştırıcısı yok
 No app has an icon there now.	Şu anda orada simgesi olan bir uygulama yok.
 No app is playing sound	Ses çalan uygulama yok
 No app matches	Eşleşen uygulama yok
+No live agents	Çalışan aracı yok
 No lyrics for this track	Bu parça için şarkı sözü yok
 No matches	Eşleşme yok
 No more fit	Yer kalmadı
@@ -441,6 +445,7 @@ Only that screen's	Yalnızca o ekrandakiler
 Opacity	Opaklık
 Open	Aç
 Open Google Calendar's settings with the button below.	Aşağıdaki düğmeyle Google Takvim ayarlarını açın.
+Open Herdr	Herdr'ı aç
 Open Outlook's shared calendar settings with the button below.	Aşağıdaki düğmeyle Outlook paylaşılan takvim ayarlarını açın.
 Open PixelPerch when you sign in	Oturum açınca PixelPerch açılsın
 Open Todoist's integration settings with the button below.	Aşağıdaki düğmeyle Todoist tümleştirme ayarlarını açın.
@@ -738,6 +743,7 @@ Volume per app	Uygulama başına ses düzeyi
 Volume with the wheel	Tekerlekle ses düzeyi
 Volume, Wi-Fi and more in one click	Ses düzeyi, Wi-Fi ve fazlası tek tıkla
 Wait for this one first	Önce bunun bitmesini bekleyin
+Waiting for input	Girdi bekleniyor
 Wallpaper	Duvar kağıdı
 Wallpapers	Duvar kağıtları
 Weather	Hava durumu
@@ -803,6 +809,7 @@ With more than one screen	Birden fazla ekranla
 With the Windows key too	Windows tuşuyla da
 Without it, right-click the island for Settings and Quit	Kapalıyken Ayarlar ve Çıkış için adaya sağ tıklayın
 Without it, the strip lights up only under the pointer	Bu kapalıyken şerit yalnızca işaretçinin altında yanar
+Working	Çalışıyor
 Working on it…	Üzerinde çalışılıyor…
 Write something down…	Bir şeyler yazın…
 W{}	H{}

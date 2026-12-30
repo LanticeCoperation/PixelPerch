@@ -162,6 +162,7 @@ Disk Management	Gestion des disques
 Display	Écran
 Do not disturb	Ne pas déranger
 Do you like PixelPerch?	Vous aimez PixelPerch ?
+Done	Terminé
 Down and up beside the icon, every second	Réception et envoi à côté de l'icône, chaque seconde
 Drag all	Tout glisser
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Faites glisser sur une zone ou cliquez sur une fenêtre  ·  Entrée prend tout  ·  Échap
@@ -179,6 +180,7 @@ End task	Fin de tâche
 Energy saver	Économiseur d'énergie
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Entrée ouvre  ·  Ctrl+Entrée affiche le dossier  ·  Échap ferme
 Environment variables	Variables d’environnement
+Error	Erreur
 Events from the calendars you use	Événements de vos calendriers
 Every screen	Tous les écrans
 Everything that changed in each version	Tout ce qui a changé dans chaque version
@@ -253,6 +255,7 @@ Icon zoom	Zoom des icônes
 Icons by the clock	Icônes près de l'horloge
 Icons grow under the pointer	Les icônes grossissent sous le pointeur
 Icons on a side dock	Icônes sur un dock latéral
+Idle	Inactif
 Images	Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Dans l'Explorateur et sur le Bureau ; les flèches passent au suivant, Espace ou Échap ferme
 In {} days	Dans {} jours
@@ -377,6 +380,7 @@ No Wi-Fi adapter	Aucune carte Wi-Fi
 No app has an icon there now.	Aucune application n'y a d'icône pour le moment.
 No app is playing sound	Aucune application ne joue de son
 No app matches	Aucune app ne correspond
+No live agents	Aucun agent actif
 No lyrics for this track	Pas de paroles pour ce titre
 No matches	Aucun résultat
 No more fit	Plus de place
@@ -441,6 +445,7 @@ Only that screen's	Celles de cet écran
 Opacity	Opacité
 Open	Ouvrir
 Open Google Calendar's settings with the button below.	Ouvrez les paramètres de Google Agenda avec le bouton ci-dessous.
+Open Herdr	Ouvrir Herdr
 Open Outlook's shared calendar settings with the button below.	Ouvrez les paramètres des calendriers partagés d'Outlook avec le bouton ci-dessous.
 Open PixelPerch when you sign in	Ouvrir PixelPerch à l'ouverture de session
 Open Todoist's integration settings with the button below.	Ouvrez les paramètres d'intégration de Todoist avec le bouton ci-dessous.
@@ -738,6 +743,7 @@ Volume per app	Volume par application
 Volume with the wheel	Volume à la molette
 Volume, Wi-Fi and more in one click	Volume, Wi-Fi et plus en un clic
 Wait for this one first	Attendez d'abord la fin de celui-ci
+Waiting for input	En attente de saisie
 Wallpaper	Fond d'écran
 Wallpapers	Fonds d'écran
 Weather	Météo
@@ -803,6 +809,7 @@ With more than one screen	Avec plusieurs écrans
 With the Windows key too	Avec la touche Windows aussi
 Without it, right-click the island for Settings and Quit	Sans elle, clic droit sur l'île pour Paramètres et Quitter
 Without it, the strip lights up only under the pointer	Sans elle, la bande ne s'allume que sous le pointeur
+Working	En cours
 Working on it…	En cours…
 Write something down…	Notez quelque chose…
 W{}	S{}

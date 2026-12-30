@@ -163,6 +163,7 @@ Disk Management	ניהול דיסקים
 Display	תצוגה
 Do not disturb	נא לא להפריע
 Do you like PixelPerch?	אוהבים את PixelPerch?
+Done	הושלם
 Down and up beside the icon, every second	הורדה והעלאה ליד הסמל, בכל שנייה
 Drag all	גרור הכול
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	גרור על אזור או לחץ על חלון  ·  Enter מצלם הכול  ·  Esc
@@ -180,6 +181,7 @@ End task	סיים משימה
 Energy saver	חיסכון באנרגיה
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter פותח  ·  Ctrl+Enter מציג את התיקייה  ·  Esc סוגר
 Environment variables	משתני סביבה
+Error	שגיאה
 Events from the calendars you use	אירועים מלוחות השנה שבהם אתה משתמש
 Every screen	כל המסכים
 Everything that changed in each version	כל מה שהשתנה בכל גרסה
@@ -254,6 +256,7 @@ Icon zoom	הגדלת סמלים
 Icons by the clock	סמלים ליד השעון
 Icons grow under the pointer	סמלים גדלים מתחת למצביע
 Icons on a side dock	סמלים בדוק צדדי
+Idle	לא פעיל
 Images	תמונות
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	בסייר הקבצים ובשולחן העבודה; מקשי החצים עוברים הלאה, רווח או Esc סוגרים
 In {} days	בעוד {} ימים
@@ -378,6 +381,7 @@ No Wi-Fi adapter	אין מתאם Wi-Fi
 No app has an icon there now.	לאף יישום אין שם סמל כרגע.
 No app is playing sound	אף יישום לא משמיע קול
 No app matches	אין יישום מתאים
+No live agents	אין סוכנים פעילים
 No lyrics for this track	אין מילים לשיר הזה
 No matches	אין תוצאות
 No more fit	אין מקום ליותר
@@ -442,6 +446,7 @@ Only that screen's	רק של אותו מסך
 Opacity	אטימות
 Open	פתח
 Open Google Calendar's settings with the button below.	פתח את ההגדרות של Google Calendar באמצעות הלחצן שלמטה.
+Open Herdr	פתח את Herdr
 Open Outlook's shared calendar settings with the button below.	פתח את הגדרות לוחות השנה המשותפים של Outlook באמצעות הלחצן שלמטה.
 Open PixelPerch when you sign in	פתח את PixelPerch בעת הכניסה
 Open Todoist's integration settings with the button below.	פתח את הגדרות השילוב של Todoist באמצעות הלחצן שלמטה.
@@ -739,6 +744,7 @@ Volume per app	עוצמת קול לכל יישום
 Volume with the wheel	עוצמת קול עם הגלגלת
 Volume, Wi-Fi and more in one click	עוצמת קול, Wi-Fi ועוד בלחיצה אחת
 Wait for this one first	המתן קודם לזה
+Waiting for input	ממתין לקלט
 Wallpaper	תמונת רקע
 Wallpapers	תמונות רקע
 Weather	מזג אוויר
@@ -804,6 +810,7 @@ With more than one screen	עם יותר ממסך אחד
 With the Windows key too	גם עם מקש Windows
 Without it, right-click the island for Settings and Quit	בלעדיו, לחץ לחיצה ימנית על האי עבור הגדרות ויציאה
 Without it, the strip lights up only under the pointer	בלעדיו, הפס מואר רק מתחת למצביע
+Working	פועל
 Working on it…	עובד על זה…
 Write something down…	רשום משהו…
 W{}	שבוע {}

@@ -162,6 +162,7 @@ Disk Management	डिस्क प्रबंधन
 Display	डिस्प्ले
 Do not disturb	परेशान न करें
 Do you like PixelPerch?	क्या आपको PixelPerch पसंद है?
+Done	पूर्ण
 Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
 Drag all	सभी खींचें
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	किसी क्षेत्र पर खींचें या विंडो क्लिक करें  ·  Enter: पूरी स्क्रीन  ·  Esc
@@ -179,6 +180,7 @@ End task	कार्य समाप्त करें
 Energy saver	ऊर्जा बचतकर्ता
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: खोलें  ·  Ctrl+Enter: फ़ोल्डर दिखाएँ  ·  Esc: बंद करें
 Environment variables	एनवायरनमेंट वैरिएबल
+Error	त्रुटि
 Events from the calendars you use	आपके कैलेंडर के इवेंट
 Every screen	हर स्क्रीन
 Everything that changed in each version	हर संस्करण में जो कुछ बदला
@@ -253,6 +255,7 @@ Icon zoom	आइकन ज़ूम
 Icons by the clock	घड़ी के पास के आइकन
 Icons grow under the pointer	पॉइंटर के नीचे आइकन बड़े होते हैं
 Icons on a side dock	किनारे के डॉक पर आइकन
+Idle	निष्क्रिय
 Images	चित्र
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Explorer और डेस्कटॉप में; तीर कुंजियों से आगे बढ़ें, Space या Esc से बंद करें
 In {} days	{} दिन में
@@ -377,6 +380,7 @@ No Wi-Fi adapter	कोई Wi-Fi एडैप्टर नहीं
 No app has an icon there now.	अभी वहाँ किसी ऐप का आइकन नहीं है।
 No app is playing sound	कोई ऐप आवाज़ नहीं चला रहा
 No app matches	कोई ऐप नहीं मिला
+No live agents	कोई सक्रिय एजेंट नहीं
 No lyrics for this track	इस गाने के बोल नहीं हैं
 No matches	कोई मिलान नहीं
 No more fit	और जगह नहीं
@@ -441,6 +445,7 @@ Only that screen's	केवल उस स्क्रीन के
 Opacity	अपारदर्शिता
 Open	खोलें
 Open Google Calendar's settings with the button below.	नीचे दिए बटन से Google Calendar की सेटिंग्स खोलें।
+Open Herdr	Herdr खोलें
 Open Outlook's shared calendar settings with the button below.	नीचे दिए बटन से Outlook की साझा कैलेंडर सेटिंग्स खोलें।
 Open PixelPerch when you sign in	साइन इन करने पर PixelPerch खोलें
 Open Todoist's integration settings with the button below.	नीचे दिए बटन से Todoist की इंटीग्रेशन सेटिंग्स खोलें।
@@ -738,6 +743,7 @@ Volume per app	हर ऐप का वॉल्यूम
 Volume with the wheel	व्हील से वॉल्यूम
 Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
 Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
+Waiting for input	इनपुट की प्रतीक्षा है
 Wallpaper	वॉलपेपर
 Wallpapers	वॉलपेपर
 Weather	मौसम
@@ -803,6 +809,7 @@ With more than one screen	एक से अधिक स्क्रीन ह�
 With the Windows key too	Windows कुंजी से भी
 Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
 Without it, the strip lights up only under the pointer	इसके बिना पट्टी सिर्फ़ पॉइंटर के नीचे चमकती है
+Working	कार्यरत
 Working on it…	काम चल रहा है…
 Write something down…	कुछ लिखें…
 W{}	सप्ताह {}
