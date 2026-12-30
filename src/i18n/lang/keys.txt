@@ -76,6 +76,7 @@ Changing…
 Check for updates
 Checking the link…
 Checks upstream on GitHub every hour and notifies you only
+Choose .exe
 Choose files
 City
 Clear
@@ -495,6 +496,7 @@ Press Enter to save
 Preview files with Space
 Printers and scanners
 Privacy and security
+Program opened from the dock and Task Manager tab
 Programs and Features
 Project
 Project page
@@ -608,6 +610,7 @@ Synced lyrics
 System properties
 Tabs
 Task Manager
+Task Manager app
 Task Manager order
 Task Manager rows
 Taskbar
@@ -714,6 +717,7 @@ Updates come from the Microsoft Store
 Updates every second on the island, dock and Start
 Upstream update
 Use PixelPerch's taskbar
+Use Windows default
 VPN
 Version {}
 View account
@@ -756,6 +760,7 @@ Wider while music plays, with the title and artist beside the cover
 Widgets
 Windows
 Windows Security
+Windows Task Manager (default)
 Windows Update
 Windows accent colour
 Windows asks for your permission once

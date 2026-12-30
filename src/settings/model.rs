@@ -56,6 +56,8 @@ pub enum Control {
     Language,
     /// The icons by the clock: on the dock, or under "^" (#399).
     TrayIcons,
+    /// Custom Task Manager executable path (`taskmgr.executable`).
+    TaskMgrApp,
 }
 
 pub struct Row {
@@ -95,6 +97,7 @@ impl Control {
                 | Control::AiAdd
                 | Control::Player
                 | Control::TrayIcons
+                | Control::TaskMgrApp
         )
     }
 }
@@ -619,6 +622,7 @@ pub fn pages() -> Vec<Page> {
                             get: |c| if c.taskmgr.sort == SortBy::Memory { "memory" } else { "cpu" },
                         },
                     ),
+                    row(k!("Task Manager app"), k!("Program opened from the dock and Task Manager tab"), Control::TaskMgrApp),
                 ])
                 .collect(),
         },

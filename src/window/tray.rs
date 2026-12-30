@@ -23,6 +23,8 @@ pub enum TrayCommand {
     UsePixelPerchTaskbar,
     /// Put the fetched update in place.
     Update,
+    /// Open the configured Task Manager (or Windows' default).
+    OpenTaskManager,
 }
 
 const ID_SETTINGS: u32 = 1;

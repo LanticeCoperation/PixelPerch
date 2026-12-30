@@ -200,7 +200,7 @@ impl TaskPanel {
         self.sample.as_ref()?.apps.iter().find(|r| r.key == key)
     }
 
-    fn act(&mut self, a: &TaskAction) {
+    fn act(&mut self, a: &TaskAction, taskmgr_exe: &str) {
         let now = now_ms();
         match a {
             TaskAction::SortBy(s) => {
@@ -225,7 +225,7 @@ impl TaskPanel {
                 self.end = end_step(&self.end, EndEvent::Force, now);
             }
             TaskAction::Cancel => self.end = end_step(&self.end, EndEvent::Cancel, now),
-            TaskAction::OpenTaskManager => endtask::open_task_manager(),
+            TaskAction::OpenTaskManager => endtask::open_task_manager(taskmgr_exe),
             TaskAction::Find => {}
         }
     }
@@ -461,7 +461,7 @@ impl Panel for TaskPanel {
                 true
             }
             Action::Task(t) => {
-                self.act(t);
+                self.act(t, &ctx.cfg.taskmgr.executable);
                 true
             }
             _ => false,

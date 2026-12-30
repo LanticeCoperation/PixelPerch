@@ -873,11 +873,13 @@ impl TaskbarCfg {
 pub struct TaskMgrCfg {
     pub rows: usize,
     pub sort: SortBy,
+    /// Optional custom Task Manager executable path (empty = Windows' `taskmgr.exe`).
+    pub executable: String,
 }
 
 impl Default for TaskMgrCfg {
     fn default() -> Self {
-        Self { rows: 8, sort: SortBy::Cpu }
+        Self { rows: 8, sort: SortBy::Cpu, executable: String::new() }
     }
 }
 
@@ -1547,5 +1549,14 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     fn clock_seconds_defaults_off_and_parses() {
         assert!(!parse("").unwrap().general.clock_seconds);
         assert!(parse("[general]\nclock_seconds = true\n").unwrap().general.clock_seconds);
+    }
+
+    #[test]
+    fn taskmgr_executable_defaults_empty_and_parses() {
+        assert_eq!(parse("").unwrap().taskmgr.executable, "");
+        assert_eq!(
+            parse("[taskmgr]\nexecutable = \"C:\\\\Program Files\\\\Argus\\\\argus.exe\"\n").unwrap().taskmgr.executable,
+            r"C:\Program Files\Argus\argus.exe"
+        );
     }
 }

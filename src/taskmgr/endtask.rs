@@ -10,11 +10,14 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, SW_SHOWNORMAL, WM_CLOSE,
+    ASFW_ANY, AllowSetForegroundWindow, EnumWindows, GetWindowThreadProcessId, IsWindowVisible, PostMessageW,
+    SW_SHOWNORMAL, WM_CLOSE,
 };
-use windows::core::{BOOL, w};
+use windows::core::{BOOL, HSTRING, w};
 
 use super::calc::ProcId;
+
+pub const DEFAULT_TASK_MANAGER: &str = "taskmgr.exe";
 
 /// How long a polite close may take before Force end is offered.
 pub const FORCE_AFTER_MS: u64 = 3000;
@@ -145,8 +148,34 @@ pub fn proc_id(pid: u32) -> Option<ProcId> {
     ok.then(|| ProcId { pid, create_time: filetime(created) })
 }
 
-pub fn open_task_manager() {
-    unsafe { ShellExecuteW(None, w!("open"), w!("taskmgr.exe"), None, None, SW_SHOWNORMAL) };
+/// Resolves which Task Manager executable to open, falling back to Windows'
+/// `taskmgr.exe` when empty or when a configured path does not exist.
+pub fn resolve_task_manager(configured: &str, file_exists: impl Fn(&str) -> bool) -> String {
+    let s = configured.trim();
+    let s = s.strip_prefix('"').and_then(|t| t.strip_suffix('"')).unwrap_or(s).trim();
+    if s.is_empty() {
+        return DEFAULT_TASK_MANAGER.into();
+    }
+    if s.contains('\\') || s.contains('/') || s.contains(':') {
+        if file_exists(s) {
+            return s.into();
+        }
+        crate::log::debug(&format!("taskmgr: configured executable not found, falling back: {s}"));
+        return DEFAULT_TASK_MANAGER.into();
+    }
+    s.into()
+}
+
+pub fn open_task_manager(configured: &str) {
+    let target = resolve_task_manager(configured, |p| std::path::Path::new(p).is_file());
+    unsafe {
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
+        let res = ShellExecuteW(None, w!("open"), &HSTRING::from(&target), None, None, SW_SHOWNORMAL);
+        if (res.0 as isize) <= 32 && !target.eq_ignore_ascii_case(DEFAULT_TASK_MANAGER) {
+            crate::log::debug(&format!("taskmgr: ShellExecuteW failed for {target} ({}), falling back", res.0 as isize));
+            ShellExecuteW(None, w!("open"), w!("taskmgr.exe"), None, None, SW_SHOWNORMAL);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -210,6 +239,17 @@ mod tests {
         assert_eq!(end_step(&EndState::Idle, EndEvent::AllExited, 0), EndState::Idle);
         let c = EndState::Confirm { key: "a".into() };
         assert_eq!(end_step(&c, EndEvent::Force, 0), c);
+    }
+
+    #[test]
+    fn resolve_task_manager_uses_default_or_verified_path() {
+        let exists = |p: &str| p.eq_ignore_ascii_case(r"C:\Program Files\Argus\argus.exe");
+        assert_eq!(resolve_task_manager("", exists), DEFAULT_TASK_MANAGER);
+        assert_eq!(resolve_task_manager("   ", exists), DEFAULT_TASK_MANAGER);
+        assert_eq!(resolve_task_manager(r"C:\Program Files\Argus\argus.exe", exists), r"C:\Program Files\Argus\argus.exe");
+        assert_eq!(resolve_task_manager("\"C:\\Program Files\\Argus\\argus.exe\"", exists), r"C:\Program Files\Argus\argus.exe");
+        assert_eq!(resolve_task_manager(r"C:\Missing\argus.exe", exists), DEFAULT_TASK_MANAGER);
+        assert_eq!(resolve_task_manager("argus.exe", exists), "argus.exe");
     }
 
     /// Real processes: a polite close ends Notepad (no unsaved text), and a

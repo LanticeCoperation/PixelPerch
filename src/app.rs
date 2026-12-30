@@ -2316,6 +2316,7 @@ impl App {
             TrayCommand::Restart => self.restart(),
             TrayCommand::Quit => self.quit(),
             TrayCommand::Update => self.install_update(),
+            TrayCommand::OpenTaskManager => crate::taskmgr::endtask::open_task_manager(&self.cfg.current.taskmgr.executable),
             TrayCommand::ShowWindowsTaskbar | TrayCommand::UsePixelPerchTaskbar => {
                 let enabled = cmd == TrayCommand::UsePixelPerchTaskbar;
                 let value = if enabled { "true" } else { "false" };

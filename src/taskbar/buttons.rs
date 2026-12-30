@@ -60,7 +60,6 @@ const GLYPH_PLAY: char = '\u{E768}';
 const GLYPH_REFRESH: char = '\u{E72C}';
 /// The pulse the island's own Task Manager tab wears too.
 const GLYPH_TASK_MANAGER: char = '\u{E9D9}';
-const TASK_MANAGER_EXE: &str = "taskmgr.exe";
 /// How long a dock click steers a window's minimise or restore animation (ms).
 const MIN_BAR_MS: u64 = 1500;
 
@@ -159,7 +158,7 @@ impl DockLine {
     fn cmd(self) -> MenuCmd {
         match self {
             DockLine::Update => MenuCmd::Run(TrayCommand::Update),
-            DockLine::TaskManager => MenuCmd::Start(TASK_MANAGER_EXE.into()),
+            DockLine::TaskManager => MenuCmd::Run(TrayCommand::OpenTaskManager),
             DockLine::Settings => MenuCmd::Run(TrayCommand::OpenSettings),
             DockLine::Pause(_) => MenuCmd::Run(TrayCommand::TogglePause),
             DockLine::Autohide(on) => MenuCmd::SetAutohide(on),
@@ -1497,7 +1496,7 @@ mod tests {
         let lines = dock_lines(false, true, true, false);
         assert_eq!(lines[0], DockLine::TaskManager);
         assert_eq!(DockLine::TaskManager.label(), "Task Manager");
-        assert!(matches!(DockLine::TaskManager.cmd(), MenuCmd::Start(ref e) if e == "taskmgr.exe"));
+        assert!(matches!(DockLine::TaskManager.cmd(), MenuCmd::Run(TrayCommand::OpenTaskManager)));
         // A ready update still comes first.
         assert_eq!(dock_lines(false, true, true, true)[..2], [DockLine::Update, DockLine::TaskManager]);
     }

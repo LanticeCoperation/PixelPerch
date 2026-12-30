@@ -7,6 +7,8 @@
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::ops::Range;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use windows::Foundation::Numerics::Vector2;
@@ -18,12 +20,14 @@ use windows::Win32::Graphics::Dwm::{
     DwmExtendFrameIntoClientArea,
     DwmSetWindowAttribute,
 };
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent};
-use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+use windows::Win32::UI::Shell::{FOS_FORCEFILESYSTEM, FileOpenDialog, IFileOpenDialog, SIGDN_FILESYSPATH, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, KillTimer, SetTimer, WM_TIMER, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetClientRect,
     GetSystemMetrics, GetWindowLongPtrW, HICON, IDC_ARROW, PostMessageW, IMAGE_ICON, IsIconic, LR_DEFAULTCOLOR, LoadCursorW, LoadIconW, LoadImageW, MINMAXINFO,
@@ -149,6 +153,8 @@ enum Hit {
     Cal(CalHit),
     Apps(AppsHit),
     Tray(TrayHit),
+    ChooseTaskMgr,
+    ResetTaskMgr,
 }
 
 /// Looks again while a calendar link is being checked.
@@ -160,7 +166,46 @@ const CHECK_MS: u32 = 250;
 const TIMER_SLIDE: usize = 3;
 /// Looks again while Windows' dialog for a backup is up.
 const TIMER_BACKUP: usize = 4;
+/// Looks again while Windows' dialog for a Task Manager .exe is up.
+const TIMER_TASKMGR: usize = 5;
 const SLIDE_FRAME_MS: u32 = 15;
+
+static TASKMGR_PICKING: AtomicBool = AtomicBool::new(false);
+static TASKMGR_PICKED: Mutex<Option<String>> = Mutex::new(None);
+
+fn choose_taskmgr_exe() {
+    if TASKMGR_PICKING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let spawned = std::thread::Builder::new().name("choose-taskmgr".into()).spawn(|| {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        }
+        let picked = (|| -> Result<String> {
+            unsafe {
+                let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
+                dialog.SetOptions(dialog.GetOptions()? | FOS_FORCEFILESYSTEM)?;
+                dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: w!("Programs (*.exe)"), pszSpec: w!("*.exe") }])?;
+                dialog.Show(None)?;
+                let p = dialog.GetResult()?.GetDisplayName(SIGDN_FILESYSPATH)?;
+                let s = p.to_string().unwrap_or_default();
+                CoTaskMemFree(Some(p.0 as *const _));
+                Ok(s)
+            }
+        })();
+        if let Ok(path) = picked
+            && !path.is_empty()
+            && let Ok(mut slot) = TASKMGR_PICKED.lock()
+        {
+            *slot = Some(path);
+        }
+        TASKMGR_PICKING.store(false, Ordering::SeqCst);
+    });
+    if let Err(e) = spawned {
+        TASKMGR_PICKING.store(false, Ordering::SeqCst);
+        log::debug(&format!("taskmgr file dialog thread failed: {e}"));
+    }
+}
 
 struct Win {
     hwnd: HWND,
@@ -557,6 +602,17 @@ impl Win {
                 }
                 self.redraw();
             }
+            WM_TIMER if wparam.0 == TIMER_TASKMGR => {
+                if !TASKMGR_PICKING.load(Ordering::SeqCst) {
+                    unsafe {
+                        let _ = KillTimer(Some(self.hwnd), TIMER_TASKMGR);
+                    }
+                    if let Some(path) = TASKMGR_PICKED.lock().ok().and_then(|mut g| g.take()) {
+                        self.write("taskmgr", "executable", &toml_string(&path));
+                    }
+                }
+                self.redraw();
+            }
             WM_REDRAW_NOW => self.redraw(),
             WM_TRAY_NOW => {
                 if self.look_at_tray() {
@@ -772,6 +828,13 @@ impl Win {
                 let (shown, hidden) = h.lists(&self.view.cfg.taskbar);
                 self.write_all("taskbar", &[("tray_shown", &toml_array(&shown)), ("tray_hidden", &toml_array(&hidden))]);
             }
+            Hit::ChooseTaskMgr => {
+                choose_taskmgr_exe();
+                unsafe {
+                    SetTimer(Some(self.hwnd), TIMER_TASKMGR, CHECK_MS, None);
+                }
+            }
+            Hit::ResetTaskMgr => self.write("taskmgr", "executable", &toml_string("")),
         }
         self.redraw();
     }
@@ -1135,6 +1198,7 @@ impl View {
                 tray::draw(p, &self.ptr, r, &self.tray, &self.cfg.taskbar, &mut got);
                 hits.extend(got.into_iter().map(|(r, h)| (r, Hit::Tray(h))));
             }
+            Control::TaskMgrApp => draw_taskmgr_app(p, &self.ptr, r, &self.cfg.taskmgr.executable, hits),
             Control::AiAssistants | Control::AiAdd | Control::Player => {
                 let mut got = Vec::new();
                 match row.control {
@@ -1368,6 +1432,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Player => apps::player_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
+        Control::TaskMgrApp => 126.0,
         Control::Backup => if backup_words(&backup::state()).is_some() { 134.0 } else { 108.0 },
         Control::Updates => {
             let rows = button_rows(&update_buttons(&crate::update::status()).map(|(label, _)| label), w - 2.0 * INSET).last().map_or(0, |last| *last);
@@ -1407,6 +1472,23 @@ fn draw_data(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF, Hi
     let ident = if crate::notifications::listener::has_package_identity() { tr("Notifications: set up") } else { tr("Notifications: not set up yet: see the Notifications tab") };
     let st = TextStyle { size: 11.5, color: faint(0x88), ..TextStyle::default() };
     p.text(ident, RectF { x: r.x + INSET, y: r.y + 124.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
+}
+
+fn draw_taskmgr_app(p: &mut Painter, ptr: &Pointer, r: RectF, exe: &str, hits: &mut Vec<(RectF, Hit)>) {
+    let line = if exe.is_empty() {
+        let st = TextStyle { size: 12.0, color: faint(0x98), ..TextStyle::default() };
+        p.text(tr("Windows Task Manager (default)"), RectF { x: r.x + INSET, y: r.y + 58.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
+        false
+    } else {
+        let mono = TextStyle { size: 12.0, color: faint(0xD8), mono: true, ..TextStyle::default() };
+        p.text(exe, RectF { x: r.x + INSET, y: r.y + 58.0, w: r.w - 2.0 * INSET, h: 18.0 }, &mono);
+        true
+    };
+    if line {
+        draw_buttons(p, ptr, r.x + INSET, r.y + 86.0, [(tr("Choose .exe"), Hit::ChooseTaskMgr), (tr("Use Windows default"), Hit::ResetTaskMgr)], hits);
+    } else {
+        draw_buttons(p, ptr, r.x + INSET, r.y + 86.0, [(tr("Choose .exe"), Hit::ChooseTaskMgr)], hits);
+    }
 }
 
 fn draw_buttons<const N: usize>(p: &mut Painter, ptr: &Pointer, mut x: f32, y: f32, all: [(&str, Hit); N], hits: &mut Vec<(RectF, Hit)>) {
