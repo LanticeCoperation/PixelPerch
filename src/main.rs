@@ -151,6 +151,8 @@ fn run() -> Result<()> {
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+        // Only now: until the last message a window may still ask for one.
+        ui::app_icons::forget();
         Ok(())
     }
 }

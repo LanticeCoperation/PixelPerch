@@ -600,6 +600,10 @@ When trying things in the running app on somebody's PC:
   panics then: the app crashed each time it closed, seen only in Windows' event
   log (Application Error, `c0000409`). End threads with `keyhook::finish`, and
   look at that log after installing a build over a running one.
+- **A picture kept in a `thread_local!` must be let go of before `main` ends**
+  (`app_icons::forget`). It keeps the graphics device, which can't be ended while
+  Windows ends the process: the app crashed (`0x0000087a` in the event log) or
+  hung there each time it closed after showing an app's icon.
 
 ## Calendars by link
 

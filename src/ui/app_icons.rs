@@ -82,6 +82,13 @@ pub fn add(dev: &RenderDevice, aumid: String, size: (u32, u32), pixels: &[u8]) {
     };
 }
 
+/// Lets go of every picture, before the program ends. Each one keeps the
+/// graphics device, and what is left here is dropped only while Windows ends
+/// the process: DXGI or the driver then crashes, or waits for a thread that is gone.
+pub fn forget() {
+    ICONS.take();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -94,5 +101,44 @@ mod tests {
         // The AI tab's own apps name their place in full.
         assert_eq!(icon_source(r"C:\Apps\Jan.exe").as_deref(), Some(r"C:\Apps\Jan.exe"));
         assert_eq!(icon_source(r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude").as_deref(), Some(r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude"));
+    }
+
+    /// The other half of the test below: a program that ends with a picture
+    /// here (`NP_ICONS_KEPT`), or after letting go of it.
+    #[test]
+    #[ignore = "ends the process; the test below runs it"]
+    fn ends_with_an_app_icon() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        add(&dev, "app".into(), (64, 64), &[255; 64 * 64 * 4]);
+        assert!(get("app").is_some());
+        drop(dev);
+        if std::env::var_os("NP_ICONS_KEPT").is_none() {
+            forget();
+        }
+        std::process::exit(0);
+    }
+
+    #[test]
+    fn a_program_that_showed_app_icons_ends_without_a_crash() {
+        use std::os::windows::process::CommandExt;
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--ignored", "--exact", "ui::app_icons::tests::ends_with_an_app_icon"])
+            .creation_flags(windows::Win32::System::Threading::CREATE_NO_WINDOW.0)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        // It may hang instead of crashing.
+        for _ in 0..200 {
+            if let Some(end) = child.try_wait().unwrap() {
+                assert_eq!(end.code(), Some(0));
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let _ = child.kill();
+        let _ = child.wait();
+        panic!("it never ended");
     }
 }
