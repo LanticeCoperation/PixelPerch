@@ -929,6 +929,9 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
   game. "Set up" in a portable copy (#253) wasn't tried from start to end, and the
   first person who reported #253 had the right name in the exe, so may have another
   cause.
+- Room for the island with the dock on (`step_aside`, #28) was tested with a window
+  and a tray window made in a test, while an installed copy ran too; asking again
+  after an Explorer restart (`keep_room_again`) was not tried.
 - #313 was tested with shortcuts made in a test, not with a real Chrome web app
   after a cleaner. #312's fallback was tested with a folder that can't be made,
   not with Controlled folder access; its reporter's idle 5% CPU (a 16 MB second
