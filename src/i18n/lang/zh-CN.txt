@@ -866,3 +866,6 @@ Mobility Center	移动中心
 Terminal	终端
 {} (administrator)	{} (管理员)
 File Explorer	文件资源管理器
+Your apps in Start's menu	“开始”右键菜单中的自选程序
+Right-click Start to open them	右键单击“开始”即可打开
+None yet. They come first in the menu.	还没有。它们会排在菜单最前面。

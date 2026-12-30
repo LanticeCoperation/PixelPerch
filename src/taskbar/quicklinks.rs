@@ -4,6 +4,7 @@
 //! on the screen; this one hangs from the dock's button. Win+X itself still
 //! opens Windows' menu.
 
+use std::ffi::OsStr;
 use std::path::Path;
 
 use windows::Win32::UI::Shell::{SEE_MASK_FLAG_NO_UI, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
@@ -75,7 +76,7 @@ pub fn groups(has: Has) -> Vec<Vec<Line>> {
 
 /// What goes first where the screen is too low for the whole menu: what is
 /// needed least, or is close by on the dock or in Settings.
-const LEAST: [Line; 10] = [
+const LEAST: [Line; 14] = [
     Line::MobilityCenter,
     Line::Power(Power::Lock),
     Line::Page("ms-settings:network-status"),
@@ -86,6 +87,11 @@ const LEAST: [Line; 10] = [
     Line::EventViewer,
     Line::Page("ms-settings:powersleep"),
     Line::Explorer,
+    // Only with many programs of the user's own.
+    Line::Power(Power::Hibernate),
+    Line::Page("diskmgmt.msc"),
+    Line::Page("devmgmt.msc"),
+    Line::Page("ms-settings:appsfeatures"),
 ];
 
 /// The kinds of rows `groups` make.
@@ -110,6 +116,39 @@ pub fn fit(mut groups: Vec<Vec<Line>>, max_h: f32) -> Vec<Vec<Line>> {
         groups.retain(|g| !g.is_empty());
     }
     groups
+}
+
+/// How many programs of the user's own the menu takes.
+pub const OWN_MAX: usize = 8;
+
+/// The room `n` programs of the user's own take, with the line after them.
+pub fn own_height(n: usize) -> f32 {
+    if n == 0 { 0.0 } else { n as f32 * flyout::MENU_ROW_H + flyout::MENU_SEP_H }
+}
+
+/// What a program is called in the menu: its file's name.
+pub fn own_name(path: &str) -> String {
+    Path::new(path).file_stem().map_or_else(|| path.to_string(), |n| n.to_string_lossy().into_owned())
+}
+
+/// `list` with `path` at its end; `None` when it is there already, isn't a
+/// whole path to an .exe, or the menu is full.
+pub fn own_with(list: &[String], path: &str) -> Option<Vec<String>> {
+    let p = Path::new(path);
+    let exe = p.is_absolute() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe"));
+    let there = list.iter().any(|a| a.eq_ignore_ascii_case(path));
+    (exe && !there && list.len() < OWN_MAX).then(|| list.iter().cloned().chain([path.to_string()]).collect())
+}
+
+/// Opens a program of the user's own, in its folder. Windows says so itself
+/// when it can't, as when the file is gone.
+pub fn open_own(path: String) {
+    crate::net::spawn("own app", move || {
+        let folder = Path::new(&path).parent().map(|p| p.as_os_str().to_os_string()).unwrap_or_default();
+        if !start(&path, &folder, false, true) {
+            log::debug("taskbar: an app of Start's menu didn't open");
+        }
+    });
 }
 
 /// Windows Terminal, where it is installed and switched on. It is a link of
@@ -183,24 +222,26 @@ impl Line {
     pub fn open(self) {
         let Some((target, admin)) = self.opens() else { return };
         crate::net::spawn("quick link", move || {
-            if !start(&target, admin) {
+            // A terminal starts in the user's folder, not in ours.
+            let home = std::env::var_os("USERPROFILE").unwrap_or_default();
+            if !start(&target, &home, admin, false) {
                 log::debug(&format!("taskbar: {self:?} didn't open"));
             }
         });
     }
 }
 
+/// Opens `target` in `folder`; with `tell`, Windows shows what went wrong.
 /// Also false when the user says no to an administrator's start.
-fn start(target: &str, admin: bool) -> bool {
+fn start(target: &str, folder: &OsStr, admin: bool, tell: bool) -> bool {
     let file = HSTRING::from(target);
-    // A terminal starts in the user's folder, not in ours.
-    let home = HSTRING::from(std::env::var_os("USERPROFILE").unwrap_or_default());
+    let folder = HSTRING::from(folder);
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
-        fMask: SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI,
+        fMask: if tell { SEE_MASK_NOASYNC } else { SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI },
         lpVerb: if admin { w!("runas") } else { PCWSTR::null() },
         lpFile: PCWSTR(file.as_ptr()),
-        lpDirectory: PCWSTR(home.as_ptr()),
+        lpDirectory: PCWSTR(folder.as_ptr()),
         nShow: SW_SHOWNORMAL.0,
         ..Default::default()
     };
@@ -267,6 +308,30 @@ mod tests {
         assert!(low.iter().all(|g| !g.is_empty()), "no two lines between groups in a row");
     }
 
+    #[test]
+    fn a_program_of_ones_own_is_added_once_and_only_while_there_is_room() {
+        let tool = r"D:\Tools\My Tool.exe".to_string();
+        let list = own_with(&[], &tool).expect("added");
+        assert_eq!(list, [tool.clone()]);
+        assert_eq!(own_name(&tool), "My Tool");
+        assert_eq!(own_with(&list, r"d:\tools\my tool.EXE"), None, "there already");
+        for no in ["tool.exe", r"D:\Tools\notes.txt", ""] {
+            assert_eq!(own_with(&[], no), None, "{no}");
+        }
+        let full: Vec<String> = (0..OWN_MAX).map(|i| format!(r"D:\{i}.exe")).collect();
+        assert_eq!(own_with(&full, &tool), None, "full");
+    }
+
+    #[test]
+    fn a_menu_full_of_ones_own_programs_still_fits_a_small_laptop() {
+        // 1920 by 1080 at 150%, above a dock of the usual size.
+        let room = 640.0;
+        let own = own_height(OWN_MAX);
+        let left = fit(groups(LAPTOP), room - own);
+        assert!(height(&left) + own <= room);
+        assert!(left.concat().contains(&Line::Power(Power::ShutDown)));
+    }
+
     /// Opens each tool and settings page once, for real. Run:
     /// cargo test live_quick_links_open -- --ignored --nocapture
     #[test]
@@ -275,7 +340,7 @@ mod tests {
         for l in groups(LAPTOP).concat() {
             // An administrator's start waits for the user's answer.
             if let Some((target, false)) = l.opens() {
-                println!("{l:?}: {}", start(&target, false));
+                println!("{l:?}: {}", start(&target, OsStr::new(""), false, false));
                 std::thread::sleep(std::time::Duration::from_millis(1500));
             }
         }

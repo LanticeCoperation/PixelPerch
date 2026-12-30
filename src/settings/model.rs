@@ -58,6 +58,8 @@ pub enum Control {
     TrayIcons,
     /// Custom Task Manager executable path (`taskmgr.executable`).
     TaskMgrApp,
+    /// Programs of the user's own in the menu of a right-click on Start.
+    StartMenuApps,
 }
 
 pub struct Row {
@@ -98,6 +100,7 @@ impl Control {
                 | Control::Player
                 | Control::TrayIcons
                 | Control::TaskMgrApp
+                | Control::StartMenuApps
         )
     }
 }
@@ -505,6 +508,7 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice { table: "taskbar", key: "search_opens", options: OPENS, get: |c| opens(c.taskbar.search_opens) },
                 ),
                 row(k!("With the Windows key too"), k!("It opens PixelPerch's Start, and Win+S its Search, where chosen above"), toggle("taskbar", "win_keys", |c| c.taskbar.win_keys)),
+                row(k!("Your apps in Start's menu"), k!("Right-click Start to open them"), Control::StartMenuApps),
                 row(k!("Microphone on the dock"), k!("Shows when it's muted or in use; a click opens its settings"), toggle("taskbar", "mic", |c| c.taskbar.mic)),
                 row(k!("Network on the dock"), k!("Wi-Fi or cable; a click shows how fast it is"), toggle("taskbar", "network", |c| c.taskbar.network)),
                 row(k!("Network speed always shown"), k!("Down and up beside the icon, every second"), toggle("taskbar", "net_speed", |c| c.taskbar.net_speed)),

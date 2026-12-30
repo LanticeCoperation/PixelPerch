@@ -53,6 +53,7 @@ use crate::i18n::{tr, trf};
 use crate::layout::RectF;
 use crate::log;
 use crate::render::device::RenderDevice;
+use crate::taskbar::quicklinks;
 use crate::update::Status;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::touch;
@@ -157,6 +158,9 @@ enum Hit {
     Tray(TrayHit),
     ChooseTaskMgr,
     ResetTaskMgr,
+    /// Another program for Start's menu, and one taken out.
+    AddStartApp,
+    RemoveStartApp(String),
 }
 
 /// Looks again while a calendar link is being checked.
@@ -168,18 +172,25 @@ const CHECK_MS: u32 = 250;
 const TIMER_SLIDE: usize = 3;
 /// Looks again while Windows' dialog for a backup is up.
 const TIMER_BACKUP: usize = 4;
-/// Looks again while Windows' dialog for a Task Manager .exe is up.
-const TIMER_TASKMGR: usize = 5;
+/// Looks again while Windows' dialog for an .exe is up.
+const TIMER_EXE: usize = 5;
 const SLIDE_FRAME_MS: u32 = 15;
 
-static TASKMGR_PICKING: AtomicBool = AtomicBool::new(false);
-static TASKMGR_PICKED: Mutex<Option<String>> = Mutex::new(None);
+static EXE_PICKING: AtomicBool = AtomicBool::new(false);
+static EXE_PICKED: Mutex<Option<(ExeFor, String)>> = Mutex::new(None);
 
-fn choose_taskmgr_exe() {
-    if TASKMGR_PICKING.swap(true, Ordering::SeqCst) {
+/// What the .exe chosen in Windows' dialog is for.
+#[derive(Clone, Copy)]
+enum ExeFor {
+    TaskManager,
+    StartMenu,
+}
+
+fn choose_exe(of: ExeFor) {
+    if EXE_PICKING.swap(true, Ordering::SeqCst) {
         return;
     }
-    let spawned = std::thread::Builder::new().name("choose-taskmgr".into()).spawn(|| {
+    let spawned = std::thread::Builder::new().name("choose-exe".into()).spawn(move || {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
@@ -197,15 +208,15 @@ fn choose_taskmgr_exe() {
         })();
         if let Ok(path) = picked
             && !path.is_empty()
-            && let Ok(mut slot) = TASKMGR_PICKED.lock()
+            && let Ok(mut slot) = EXE_PICKED.lock()
         {
-            *slot = Some(path);
+            *slot = Some((of, path));
         }
-        TASKMGR_PICKING.store(false, Ordering::SeqCst);
+        EXE_PICKING.store(false, Ordering::SeqCst);
     });
     if let Err(e) = spawned {
-        TASKMGR_PICKING.store(false, Ordering::SeqCst);
-        log::debug(&format!("taskmgr file dialog thread failed: {e}"));
+        EXE_PICKING.store(false, Ordering::SeqCst);
+        log::debug(&format!("file dialog thread failed: {e}"));
     }
 }
 
@@ -619,13 +630,19 @@ impl Win {
                 }
                 self.redraw();
             }
-            WM_TIMER if wparam.0 == TIMER_TASKMGR => {
-                if !TASKMGR_PICKING.load(Ordering::SeqCst) {
+            WM_TIMER if wparam.0 == TIMER_EXE => {
+                if !EXE_PICKING.load(Ordering::SeqCst) {
                     unsafe {
-                        let _ = KillTimer(Some(self.hwnd), TIMER_TASKMGR);
+                        let _ = KillTimer(Some(self.hwnd), TIMER_EXE);
                     }
-                    if let Some(path) = TASKMGR_PICKED.lock().ok().and_then(|mut g| g.take()) {
-                        self.write("taskmgr", "executable", &toml_string(&path));
+                    match EXE_PICKED.lock().ok().and_then(|mut g| g.take()) {
+                        Some((ExeFor::TaskManager, path)) => self.write("taskmgr", "executable", &toml_string(&path)),
+                        Some((ExeFor::StartMenu, path)) => {
+                            if let Some(list) = quicklinks::own_with(&self.view.cfg.taskbar.start_menu_apps, &path) {
+                                self.write("taskbar", "start_menu_apps", &toml_array(&list));
+                            }
+                        }
+                        None => {}
                     }
                 }
                 self.redraw();
@@ -869,10 +886,20 @@ impl Win {
                 let (shown, hidden) = h.lists(&self.view.cfg.taskbar);
                 self.write_all("taskbar", &[("tray_shown", &toml_array(&shown)), ("tray_hidden", &toml_array(&hidden))]);
             }
-            Hit::ChooseTaskMgr => {
-                choose_taskmgr_exe();
+            Hit::AddStartApp => {
+                choose_exe(ExeFor::StartMenu);
                 unsafe {
-                    SetTimer(Some(self.hwnd), TIMER_TASKMGR, CHECK_MS, None);
+                    SetTimer(Some(self.hwnd), TIMER_EXE, CHECK_MS, None);
+                }
+            }
+            Hit::RemoveStartApp(path) => {
+                let list: Vec<String> = self.view.cfg.taskbar.start_menu_apps.iter().filter(|a| **a != path).cloned().collect();
+                self.write("taskbar", "start_menu_apps", &toml_array(&list));
+            }
+            Hit::ChooseTaskMgr => {
+                choose_exe(ExeFor::TaskManager);
+                unsafe {
+                    SetTimer(Some(self.hwnd), TIMER_EXE, CHECK_MS, None);
                 }
             }
             Hit::ResetTaskMgr => self.write("taskmgr", "executable", &toml_string("")),
@@ -1071,6 +1098,7 @@ impl View {
     fn row_height(&self, r: &Row) -> f32 {
         match r.control {
             Control::TrayIcons => tray::height(&self.tray, self.content_w()),
+            Control::StartMenuApps => start_apps_height(self.cfg.taskbar.start_menu_apps.len(), self.content_w()),
             _ => row_height(r, self.content_w(), &self.cfg),
         }
     }
@@ -1273,6 +1301,7 @@ impl View {
                 tray::draw(p, &self.ptr, r, &self.tray, &self.cfg.taskbar, &mut got);
                 hits.extend(got.into_iter().map(|(r, h)| (r, Hit::Tray(h))));
             }
+            Control::StartMenuApps => draw_start_apps(p, &self.ptr, r, &self.cfg.taskbar.start_menu_apps, hits),
             Control::TaskMgrApp => draw_taskmgr_app(p, &self.ptr, r, &self.cfg.taskmgr.executable, hits),
             Control::AiAssistants | Control::AiAdd | Control::Player => {
                 let mut got = Vec::new();
@@ -1547,6 +1576,37 @@ fn draw_data(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF, Hi
     let ident = if crate::notifications::listener::has_package_identity() { tr("Notifications: set up") } else { tr("Notifications: not set up yet: see the Notifications tab") };
     let st = TextStyle { size: 11.5, color: faint(0x88), ..TextStyle::default() };
     p.text(ident, RectF { x: r.x + INSET, y: r.y + 124.0, w: r.w - 2.0 * INSET, h: 18.0 }, &st);
+}
+
+/// The programs, or a line that says there are none.
+fn start_apps_part(n: usize, w: f32) -> f32 {
+    if n == 0 { apps::LINE_H } else { apps::grid_h(n, w) }
+}
+
+fn start_apps_height(n: usize, w: f32) -> f32 {
+    let button = if n < quicklinks::OWN_MAX { BUTTON_ROW } else { 0.0 };
+    apps::TOP + start_apps_part(n, w) + button + apps::BOTTOM
+}
+
+/// The programs of the user's own in Start's menu, each with ×, and a button
+/// for one more while there is room.
+fn draw_start_apps(p: &mut Painter, ptr: &Pointer, r: RectF, list: &[String], hits: &mut Vec<(RectF, Hit)>) {
+    let top = r.y + apps::TOP;
+    if list.is_empty() {
+        apps::note(p, r, top, tr("None yet. They come first in the menu."));
+    }
+    for (i, path) in list.iter().enumerate() {
+        let chip = apps::chip_at(r, top, i);
+        let folder = std::path::Path::new(path).parent().map(|f| f.to_string_lossy().into_owned());
+        widgets::own_chip(p, ptr, chip, &quicklinks::own_name(path), folder.as_deref());
+        let x = RectF { x: chip.x + chip.w - 30.0, w: 26.0, ..chip };
+        widgets::cross(p, ptr, x, 9.0);
+        hits.push((x, Hit::RemoveStartApp(path.clone())));
+    }
+    if list.len() < quicklinks::OWN_MAX {
+        let y = top + start_apps_part(list.len(), r.w) + 10.0;
+        draw_buttons(p, ptr, r.x + INSET, y, [(tr("Choose .exe"), Hit::AddStartApp)], hits);
+    }
 }
 
 fn draw_taskmgr_app(p: &mut Painter, ptr: &Pointer, r: RectF, exe: &str, hits: &mut Vec<(RectF, Hit)>) {
@@ -1850,6 +1910,22 @@ mod tests {
         let hits = drawn("settings-general", &view("General", Pointer::default()));
         let (r, _) = hits.iter().find(|(_, h)| matches!(h, Hit::Toggle("general", "start_with_windows", _))).expect("switch row");
         assert!(r.w > W - SIDEBAR_W - 2.0 * PAD - 1.0 && r.h >= ROW_H, "{r:?}");
+    }
+
+    #[test]
+    fn a_program_in_starts_menu_can_be_taken_out_and_one_added_while_there_is_room() {
+        let draw = |n: usize| {
+            let list: Vec<String> = (0..n).map(|i| format!(r"D:\Tools\Tool {i}.exe")).collect();
+            let r = RectF { x: 0.0, y: 0.0, w: 600.0, h: start_apps_height(n, 600.0) };
+            let mut hits = Vec::new();
+            crate::ui::painter::shot::take(&format!("settings-start-apps-{n}"), 600, r.h as u32, |p| draw_start_apps(p, &Pointer::default(), r, &list, &mut hits));
+            assert!(hits.iter().all(|(h, _)| h.y + h.h <= r.h), "inside its card");
+            let out = hits.iter().filter(|(_, h)| matches!(h, Hit::RemoveStartApp(_))).count();
+            (out, hits.iter().any(|(_, h)| matches!(h, Hit::AddStartApp)))
+        };
+        assert_eq!(draw(0), (0, true));
+        assert_eq!(draw(3), (3, true));
+        assert_eq!(draw(quicklinks::OWN_MAX), (quicklinks::OWN_MAX, false));
     }
 
     /// Run with NP_SHOTS set to look at them.

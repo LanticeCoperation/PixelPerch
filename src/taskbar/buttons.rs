@@ -295,6 +295,8 @@ pub(super) enum MenuCmd {
     EmptyBin,
     /// A line of Start's menu.
     Quick(Line),
+    /// A program of the user's own in Start's menu, by its path.
+    Own(String),
 }
 
 pub(super) struct MenuItem {
@@ -348,9 +350,10 @@ fn paint_menu(p: &mut Painter, rows: &[RectF], items: &[MenuItem], theme: &Theme
     }
 }
 
-/// Start's menu, with a line between its groups.
-fn quick_items(groups: Vec<Vec<Line>>) -> Vec<MenuItem> {
-    let mut items = Vec::new();
+/// Start's menu: the user's `own` programs, then the rest, with a line
+/// between its groups.
+fn quick_items(own: Vec<MenuItem>, groups: Vec<Vec<Line>>) -> Vec<MenuItem> {
+    let mut items = own;
     for group in groups {
         if !items.is_empty() {
             items.push(MenuItem::separator());
@@ -816,7 +819,17 @@ impl Host {
         let Some(anchor) = self.bars[i].part_on_screen(BarHit::Start) else { return };
         let b = &self.bars[i];
         let max_h = flyout::menu_max_height(anchor, b.monitor.rect, b.monitor.scale, b.side);
-        let items = quick_items(quicklinks::fit(quicklinks::groups(quicklinks::has()), max_h));
+        let px = icons::native_icon_px(MENU_ICON, b.monitor.scale);
+        let own: Vec<String> = self.cfg.start_menu_apps.iter().take(quicklinks::OWN_MAX).cloned().collect();
+        let own: Vec<MenuItem> = own
+            .into_iter()
+            .map(|path| {
+                let icon = self.icons.get(&self.dev, &path, std::slice::from_ref(&path), px);
+                MenuItem::item(quicklinks::own_name(&path), Some(GLYPH_OPEN), icon, false, MenuCmd::Own(path))
+            })
+            .collect();
+        let room = max_h - quicklinks::own_height(own.len());
+        let items = quick_items(own, quicklinks::fit(quicklinks::groups(quicklinks::has()), room));
         self.toggle_menu(i, MenuOf::Start, items, Some(anchor), flyout::MENU_TASK_W);
     }
 
@@ -941,6 +954,7 @@ impl Host {
             MenuCmd::Start(exe) => crate::controls::system::open(&exe),
             MenuCmd::OpenBin => bin::open(),
             MenuCmd::EmptyBin => bin::empty(),
+            MenuCmd::Own(path) => quicklinks::open_own(path),
             MenuCmd::Quick(line) => match line {
                 Line::TaskManager => self.tx.send(AppEvent::Run(TrayCommand::OpenTaskManager)),
                 Line::Search => self.open_windows_ui(i, ShellUi::Search),
@@ -1541,6 +1555,8 @@ mod tests {
         cfg.taskbar.search_opens = crate::config::Opens::PixelPerch;
         cfg.taskbar.pinned = Some(Vec::new());
         cfg.taskbar.windows_pins = Some(Vec::new());
+        // Windows' Character Map stands in for a program of the user's own.
+        cfg.taskbar.start_menu_apps = vec![crate::controls::system::system32("charmap.exe").unwrap()];
         let pump = |ms: u64| {
             let until = std::time::Instant::now() + std::time::Duration::from_millis(ms);
             let mut m = MSG::default();
@@ -1564,6 +1580,7 @@ mod tests {
                 let h = h.as_ref().unwrap();
                 let f = h.flyout.as_ref().expect("the menu is open");
                 assert_eq!(f.flyout.kind, FlyoutKind::Menu(MenuOf::Start));
+                assert!(matches!(&f.items[0], MenuItem { cmd: Some(MenuCmd::Own(_)), icon: Some(_), .. }), "it comes first, with its icon");
                 let kinds: Vec<MenuRowKind> = f.items.iter().map(|it| it.kind).collect();
                 let (rows, _) = flyout::menu_layout(&kinds, f.menu_width);
                 let row = f.items.iter().position(|it| it.cmd == Some(MenuCmd::Quick(Line::Search))).map(|k| rows[k]);
@@ -1586,6 +1603,9 @@ mod tests {
             enter(|slot| slot.as_mut().unwrap().leave_launcher(true));
             pump(400);
         }
+        // The program itself: it stays open until it is closed by hand.
+        enter(|slot| slot.as_mut().unwrap().run_menu(0, MenuCmd::Own(cfg.taskbar.start_menu_apps[0].clone())));
+        pump(1500);
         crate::taskbar::shutdown();
     }
 
@@ -1599,7 +1619,8 @@ mod tests {
         }
         let has = quicklinks::Has { battery: true, power: power::Can { sleep: true, standby: false, hibernate: true } };
         for (name, max_h) in [("start-menu", f32::MAX), ("start-menu-low", 560.0)] {
-            let items = quick_items(quicklinks::fit(quicklinks::groups(has), max_h));
+            let own = ["My Tool", "Backup"].map(|n| MenuItem::item(n.into(), Some(GLYPH_OPEN), None, false, MenuCmd::Own(n.into()))).into();
+            let items = quick_items(own, quicklinks::fit(quicklinks::groups(has), max_h));
             let kinds: Vec<MenuRowKind> = items.iter().map(|it| it.kind).collect();
             let (rows, (w, h)) = flyout::menu_layout(&kinds, flyout::MENU_TASK_W);
             shot::clear(name, w as u32, h as u32, |p| {

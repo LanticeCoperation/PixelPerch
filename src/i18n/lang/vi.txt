@@ -866,3 +866,6 @@ Mobility Center	Trung tâm di động
 Terminal	Terminal
 {} (administrator)	{} (quản trị viên)
 File Explorer	File Explorer
+Your apps in Start's menu	Ứng dụng của bạn trong menu Start
+Right-click Start to open them	Nhấp chuột phải vào Start để mở
+None yet. They come first in the menu.	Chưa có. Chúng nằm đầu menu.

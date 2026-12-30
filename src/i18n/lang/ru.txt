@@ -866,3 +866,6 @@ Mobility Center	Центр мобильности
 Terminal	Терминал
 {} (administrator)	{} (администратор)
 File Explorer	Проводник
+Your apps in Start's menu	Ваши приложения в меню кнопки «Пуск»
+Right-click Start to open them	Открываются правым щелчком по «Пуску»
+None yet. They come first in the menu.	Пока нет. В меню они идут первыми.

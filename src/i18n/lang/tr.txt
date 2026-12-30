@@ -866,3 +866,6 @@ Mobility Center	Mobility Center
 Terminal	Terminal
 {} (administrator)	{} (yönetici)
 File Explorer	Dosya Gezgini
+Your apps in Start's menu	Başlat menüsündeki uygulamalarınız
+Right-click Start to open them	Açmak için Başlat'a sağ tıklayın
+None yet. They come first in the menu.	Henüz yok. Menüde en üstte yer alırlar.

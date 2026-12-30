@@ -224,7 +224,8 @@ copies ask the newest release for `update-arm64.json`.
   Windows' Win+X menu has. Until 1.4.2 the dock sent Win+X, but Windows opens that
   menu beside its own Start button, which is hidden and somewhere else. The list is
   fixed: it doesn't follow Windows' changes. On a low screen `LEAST` says what is
-  left out first. Win+X on the keyboard still opens Windows' menu.
+  left out first. Win+X on the keyboard still opens Windows' menu. The user's own
+  programs (`[taskbar] start_menu_apps`, at most `OWN_MAX`) come first in it.
 - **Jump Lists** (`jumplist.rs`): read on demand when an app is right-clicked,
   capped in file size (2 MB) and time (120 ms). Recent and Frequent items come
   from `IApplicationDocumentLists` where Windows provides them; tasks, custom

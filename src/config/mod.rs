@@ -757,6 +757,8 @@ pub struct TaskbarCfg {
     pub win_keys: bool,
     /// The dock's own Start has these pins (as `pinned`); absent: the dock's.
     pub start_pinned: Option<Vec<String>>,
+    /// Programs of the user's own in the menu of a right-click on Start: paths.
+    pub start_menu_apps: Vec<String>,
     /// Fitted to its contents, or the screen's whole width (#21).
     pub width: BarWidth,
     /// The time and date on the dock too (the notch shows them when idle).
@@ -826,6 +828,7 @@ impl Default for TaskbarCfg {
             search_opens: Opens::Windows,
             win_keys: true,
             start_pinned: None,
+            start_menu_apps: Vec::new(),
             width: BarWidth::Fit,
             clock: false,
             wheel_volume: false,

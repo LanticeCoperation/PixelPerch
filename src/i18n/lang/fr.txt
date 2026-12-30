@@ -866,3 +866,6 @@ Mobility Center	Centre de mobilité
 Terminal	Terminal
 {} (administrator)	{} (administrateur)
 File Explorer	Explorateur de fichiers
+Your apps in Start's menu	Vos applications dans le menu de Démarrer
+Right-click Start to open them	Clic droit sur Démarrer pour les ouvrir
+None yet. They come first in the menu.	Aucune pour l'instant. Elles sont en tête du menu.

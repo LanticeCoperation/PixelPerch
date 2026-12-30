@@ -37,7 +37,7 @@ pub mod numkeys;
 pub mod peek;
 mod peekbar;
 mod quick;
-mod quicklinks;
+pub mod quicklinks;
 pub mod pins;
 mod relaunch;
 mod shortcuts;
