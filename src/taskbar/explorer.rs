@@ -8,12 +8,12 @@
 
 use std::path::PathBuf;
 
-use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::Shell::{ABM_GETSTATE, ABM_GETTASKBARPOS, ABM_SETSTATE, ABS_AUTOHIDE, APPBARDATA, SHAppBarMessage};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EVENT_OBJECT_SHOW, FindWindowExW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, OBJID_WINDOW, SW_HIDE, SW_SHOWNA, ShowWindow,
-    WINEVENT_OUTOFCONTEXT,
+    EVENT_OBJECT_SHOW, FindWindowExW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, OBJID_WINDOW, SMTO_ABORTIFHUNG, SW_HIDE,
+    SW_SHOWNA, SendMessageTimeoutW, ShowWindow, WINEVENT_OUTOFCONTEXT, WM_NULL,
 };
 use windows::core::{PCWSTR, w};
 
@@ -124,6 +124,13 @@ pub fn hidden_tray_rects() -> Vec<RectI> {
 /// Windows' main taskbar window (Explorer's `Shell_TrayWnd`), never ours.
 pub fn explorer_main_tray() -> Option<HWND> {
     windows_of_class(w!("Shell_TrayWnd")).into_iter().next()
+}
+
+/// Whether Windows' taskbar is there and its thread answers: while Explorer
+/// is still building it, the window can exist already.
+pub fn taskbar_answers() -> bool {
+    explorer_main_tray()
+        .is_some_and(|h| unsafe { SendMessageTimeoutW(h, WM_NULL, WPARAM(0), LPARAM(0), SMTO_ABORTIFHUNG, 1000, None) }.0 != 0)
 }
 
 fn appbar_data(hwnd: HWND, lparam: isize) -> APPBARDATA {
@@ -250,6 +257,14 @@ pub fn recover_at_startup() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Live check (run with --ignored): finds Explorer's taskbar and asks it
+    /// for a sign of life. Changes nothing.
+    #[test]
+    #[ignore]
+    fn live_windows_taskbar_answers() {
+        assert!(taskbar_answers());
+    }
 
     #[test]
     fn marker_round_trips() {

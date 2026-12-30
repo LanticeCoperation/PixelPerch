@@ -1,5 +1,6 @@
 //! Only a manual relaunch or an explicit request should bring Settings forward.
-//! And at sign-in on energy saver, the screens are left to settle first.
+//! At sign-in Explorer's taskbar comes first, and on energy saver the screens
+//! are left to settle.
 
 use std::time::{Duration, Instant};
 
@@ -18,6 +19,38 @@ const LEAST: Duration = Duration::from_secs(15);
 const STILL: Duration = Duration::from_secs(6);
 const MOST: Duration = Duration::from_secs(45);
 const LOOK_EVERY: Duration = Duration::from_secs(1);
+
+/// How long a start at sign-in waits for Explorer's taskbar at most: with
+/// another shell there is none.
+const EXPLORER_MOST: Duration = Duration::from_secs(30);
+const EXPLORER_EVERY: Duration = Duration::from_millis(50);
+
+/// Started by a scheduled task, this can run before Explorer has made its
+/// taskbar. Ours has a `Shell_TrayWnd` too, which must not be there first, and
+/// there would be nothing to hide yet. Anything but sign-in starts at once.
+pub fn let_explorer_come_first(args: &[String]) {
+    if !args.iter().any(|a| a == SIGN_IN) {
+        return;
+    }
+    let start = Instant::now();
+    let there = wait_until(crate::taskbar::explorer::taskbar_answers, EXPLORER_MOST, EXPLORER_EVERY);
+    let what = if there { "is there" } else { "never came" };
+    crate::log::debug(&format!("start: Windows' taskbar {what} after {} ms", start.elapsed().as_millis()));
+}
+
+/// Looks every `every` until `ready`, for `most` at the longest. Whether it was.
+fn wait_until(mut ready: impl FnMut() -> bool, most: Duration, every: Duration) -> bool {
+    let start = Instant::now();
+    loop {
+        if ready() {
+            return true;
+        }
+        if start.elapsed() >= most {
+            return false;
+        }
+        std::thread::sleep(every);
+    }
+}
 
 fn may_start(waited: Duration, unchanged: Duration) -> bool {
     waited >= MOST || (waited >= LEAST && unchanged >= STILL)
@@ -90,6 +123,33 @@ mod tests {
         let_screens_settle(&["pixelperch.exe".into(), "--settings".into()]);
         assert!(start.elapsed() < Duration::from_secs(1));
         assert_eq!(screens(), screens(), "nothing changes by itself");
+    }
+
+    #[test]
+    fn the_wait_ends_as_soon_as_the_taskbar_is_there() {
+        let mut looks = 0;
+        let there = wait_until(
+            || {
+                looks += 1;
+                looks == 3
+            },
+            Duration::from_secs(30),
+            Duration::from_millis(1),
+        );
+        assert!(there);
+        assert_eq!(looks, 3);
+    }
+
+    #[test]
+    fn without_explorer_the_app_still_starts() {
+        assert!(!wait_until(|| false, Duration::from_millis(20), Duration::from_millis(1)));
+    }
+
+    #[test]
+    fn a_start_by_hand_does_not_wait_for_explorer() {
+        let start = Instant::now();
+        let_explorer_come_first(&["--settings".into()]);
+        assert!(start.elapsed() < Duration::from_secs(1));
     }
 
     #[test]

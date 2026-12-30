@@ -820,6 +820,10 @@ New in 1.4.1 (2026-12-27):
   #343), through `go_to` as well. Some players name only their file
   ("Spotify.exe"): `named_by_file` finds it among the running programs. In a
   browser it is the front-most window; which tab plays, Windows doesn't say.
+- **Sign-in before Explorer** (`launch::let_explorer_come_first`): with
+  `--startup` the app waits up to 30 seconds until Explorer's taskbar answers,
+  so a scheduled task can start it without waiting for Windows' startup list.
+  Our `Shell_TrayWnd` must never be there before Explorer's.
 - **Sign-in on energy saver** (`launch::let_screens_settle`, #319): waits 15 to
   45 seconds for the screens. Never reproduced here.
 - **Notes are saved in the background** (`kept::Saver`, #395): a slow disk or a
