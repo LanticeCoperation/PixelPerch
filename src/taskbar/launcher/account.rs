@@ -88,7 +88,7 @@ fn microsoft_address(login: &str) -> Option<String> {
 }
 
 /// This user's id as text ("S-1-5-…"), under which their picture is kept.
-fn own_sid() -> Option<String> {
+pub fn own_sid() -> Option<String> {
     unsafe {
         let mut token = HANDLE::default();
         OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token).ok()?;

@@ -137,7 +137,7 @@ comments and order stay. While the file can't be read, the last good settings st
 | `setup/`, `update/` | installing, package identity, removing; updates |
 | `winver.rs`, `launch.rs` | which Windows this is; when a second start brings Settings forward |
 | `backup.rs` | Export and Restore: settings, notes, tasks and reminders in one file |
-| `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
+| `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs`, `signin_task.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
 
@@ -289,7 +289,12 @@ There is **one exe with several jobs** (`src/setup/mod.rs`):
 | anything else | the app |
 
 Installing is per user: no administrator, an entry in `HKCU\...\Uninstall`, a
-Start menu shortcut, and the Run entry the app itself writes at its start.
+Start menu shortcut, and what the app itself writes at its start: the Run entry
+and a task in Windows' Task Scheduler (`signin_task.rs`), which doesn't wait for
+the rest of the Run list. Both start it with `--startup`; the second to come
+finds it running and ends. A task may be there still when it shouldn't start the
+app (one made as administrator, or switched off in Task Manager, which only
+knows the Run entry), so `autostart::wanted` looks at each such start.
 
 **Package identity** (`setup/identity.rs`). Reading notifications needs one. A
 small signed package (`package\pixelperch.msix`) with an "external location"
@@ -458,8 +463,9 @@ it.
   the tab row is full enough, and Windows and Search already cover sums.
 - **Declined in December 2026:** hover previews on the real desktop (Aero Peek,
   #75), more dock shortcuts and a default tab (#105: they make it messy), a
-  Fences-style organiser (#106), and starting before
-  Windows' own startup list (#109: it needs administrator rights). Files in
+  Fences-style organiser (#106). Starting before
+  Windows' own startup list (#109) was declined too, but this fork does it: a
+  task for one's own account needs no administrator. Files in
   `package\` that sign or pack never come from a pull request.
   Also: a password for Notes (#125), a widget ecosystem (#126), dots for apps
   with several windows (#129), a Task View button (#132), moving the island or
@@ -822,7 +828,7 @@ New in 1.4.1 (2026-12-27):
   browser it is the front-most window; which tab plays, Windows doesn't say.
 - **Sign-in before Explorer** (`launch::let_explorer_come_first`): with
   `--startup` the app waits up to 30 seconds until Explorer's taskbar answers,
-  so a scheduled task can start it without waiting for Windows' startup list.
+  as the task in the Task Scheduler can start it before there is one.
   Our `Shell_TrayWnd` must never be there before Explorer's.
 - **Sign-in on energy saver** (`launch::let_screens_settle`, #319): waits 15 to
   45 seconds for the screens. Never reproduced here.

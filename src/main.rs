@@ -25,6 +25,7 @@ mod net;
 mod panels;
 mod settings;
 mod shelf;
+mod signin_task;
 mod setup;
 mod store;
 mod support;
@@ -92,12 +93,16 @@ fn run() -> Result<()> {
         return Ok(());
     }
     // The words' language, for the setup window too.
-    i18n::apply(&app::load_startup_config().0.general.language);
+    let general = app::load_startup_config().0.general;
+    i18n::apply(&general.language);
     // Installing, updating, removing.
     let exe = std::env::current_exe().unwrap_or_default();
     let args = &args[1.min(args.len())..];
     if let Some(job) = setup::job(&exe, args) {
         std::process::exit(setup::run(job));
+    }
+    if !autostart::wanted(args, general.start_with_windows) {
+        return Ok(());
     }
     // Before it counts as running: opened by hand meanwhile, that one starts.
     launch::let_explorer_come_first(args);
