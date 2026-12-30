@@ -56,6 +56,8 @@ use crate::render::device::RenderDevice;
 use crate::update::Status;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::touch;
+use crate::events::WM_APP_FRAME;
+use crate::ui::glide::{Frames, Glide, on_pixel};
 
 const CLASS: PCWSTR = w!("PixelPerchSettings");
 const START_W: f32 = 940.0;
@@ -218,6 +220,9 @@ struct Win {
     hits: Vec<(RectF, Hit)>,
     /// A finger down: where, its last height, and whether it has dragged.
     finger: Option<((f32, f32), f32, bool)>,
+    /// The display's beat, while the page glides, and when it last came.
+    frames: Option<Frames>,
+    last_frame: Option<Instant>,
     /// Windows will say when the mouse leaves.
     tracking: bool,
     scale: f32,
@@ -231,6 +236,8 @@ struct View {
     page: usize,
     cfg: Config,
     scroll: f32,
+    /// Where the wheel is taking `scroll`.
+    glide: Glide,
     /// Slider being dragged: (row index, track, value shown).
     drag: Option<(usize, RectF, f32)>,
     /// Whose steps "Your calendars" shows.
@@ -425,7 +432,7 @@ fn run(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> 
     if BUSY.get() {
         // Only what `handle` does something with; Windows does the rest now.
         // (WM_DPICHANGED's lparam points at a RECT that is gone by then.)
-        if matches!(msg, WM_SIZE | WM_CAPTURECHANGED | WM_ACTIVATE | WM_TIMER | WM_REDRAW_NOW | WM_REREAD_NOW | WM_TRAY_NOW) {
+        if matches!(msg, WM_SIZE | WM_CAPTURECHANGED | WM_ACTIVATE | WM_TIMER | WM_REDRAW_NOW | WM_REREAD_NOW | WM_TRAY_NOW | WM_APP_FRAME) {
             LATER.with_borrow_mut(|q| q.push_back((msg, wparam, lparam)));
         }
         return None;
@@ -478,9 +485,11 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() },
+            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, glide: Glide::default(), drag: None, provider: 0, apps_said: None, unsaved: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() },
             hits: Vec::new(),
             finger: None,
+            frames: None,
+            last_frame: None,
             tracking: false,
             scale,
             light: false,
@@ -512,6 +521,8 @@ impl Win {
                 // A finger may be scrolling: its tap counts when it lifts.
                 if touch::from_finger() && !matches!(self.hit_at(at), Some(Hit::Slider(..))) {
                     self.finger = Some((at, at.1, false));
+                    // A finger on a page that glides holds it.
+                    self.view.scroll_to(self.view.scroll);
                     unsafe {
                         SetCapture(self.hwnd);
                     }
@@ -526,7 +537,7 @@ impl Win {
                     *moved = *moved || touch::is_drag(x - *sx, y - *sy);
                     if *moved {
                         // The page follows the finger, and nothing stays pressed.
-                        self.view.scroll -= y - *last;
+                        self.view.scroll_to(self.view.scroll - (y - *last));
                         *last = y;
                         self.view.ptr = Pointer::default();
                         self.redraw();
@@ -564,10 +575,16 @@ impl Win {
             }
             WM_MOUSELEAVE => self.on_leave(),
             WM_MOUSEWHEEL => {
-                let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32;
-                self.view.scroll -= delta / 120.0 * WHEEL_STEP;
-                self.redraw();
+                let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as i32;
+                if crate::ui::hover::animations_on() {
+                    self.view.wheel(delta);
+                    self.start_glide();
+                } else {
+                    self.view.scroll_to(self.view.scroll - delta as f32 / 120.0 * WHEEL_STEP);
+                    self.redraw();
+                }
             }
+            WM_APP_FRAME => self.glide_frame(),
             WM_TIMER if wparam.0 == TIMER_APPS => {
                 if !apps::looking() {
                     unsafe {
@@ -704,6 +721,30 @@ impl Win {
         }
     }
 
+    /// The display's beat starts, if it isn't running: the page moves on each frame.
+    fn start_glide(&mut self) {
+        if self.frames.is_none() && self.view.glide.moving() {
+            self.last_frame = Some(Instant::now());
+            self.frames = Some(Frames::start(self.hwnd.0 as isize, WM_APP_FRAME));
+        }
+    }
+
+    /// One frame of the glide: the page is drawn where it has got to.
+    fn glide_frame(&mut self) {
+        let now = Instant::now();
+        let dt = self.last_frame.replace(now).map_or(0.016, |t| now.duration_since(t).as_secs_f32());
+        if self.view.glide_on(dt, self.scale) {
+            self.redraw();
+        }
+        match &self.frames {
+            Some(f) if self.view.glide.moving() => f.done(),
+            _ => {
+                self.frames = None;
+                self.last_frame = None;
+            }
+        }
+    }
+
     fn redraw(&mut self) {
         // A theme with dark words is a light one, and the window follows it.
         let active = self.view.cfg.active_theme();
@@ -743,7 +784,7 @@ impl Win {
             Hit::Nav(i) => {
                 self.view.close_notes();
                 self.view.page = i;
-                self.view.scroll = 0.0;
+                self.view.scroll_to(0.0);
                 self.view.apps_said = None;
                 self.view.tray.clear();
                 self.look_at_tray();
@@ -801,11 +842,11 @@ impl Win {
             Hit::WhatsNew => {
                 self.view.releases = notes::releases();
                 self.view.notes = Some(0);
-                self.view.scroll = 0.0;
+                self.view.scroll_to(0.0);
             }
             Hit::Notes(NotesHit::Version(i)) => {
                 self.view.notes = Some(i);
-                self.view.scroll = 0.0;
+                self.view.scroll_to(0.0);
             }
             Hit::NotesBack => self.view.close_notes(),
             Hit::Project => shell_open(crate::update::PAGE),
@@ -1000,7 +1041,7 @@ impl View {
         self.notes = None;
         self.releases = Vec::new();
         self.notes_h.set(0.0);
-        self.scroll = 0.0;
+        self.scroll_to(0.0);
     }
 
     fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
@@ -1050,17 +1091,51 @@ impl View {
         self.pages[self.page].rows.iter().map(|r| self.row_height(r)).collect()
     }
 
-    /// Keeps the page's scroll within its content.
+    /// How far down the page, or What's new, can be scrolled.
+    fn max_scroll(&self) -> f32 {
+        let total = if self.notes.is_some() {
+            self.notes_h.get()
+        } else {
+            let page = &self.pages[self.page];
+            Self::preview_room(page) + stack(&self.row_heights(), &cards(&page.rows)).1
+        };
+        (total - (self.size.1 - TOP) + BOTTOM_ROOM).max(0.0)
+    }
+
+    /// Keeps the page's scroll, and where it glides to, within its content.
     fn clamp_scroll(&mut self) {
-        let view_h = self.size.1 - TOP;
-        if self.notes.is_some() {
-            self.scroll = self.scroll.clamp(0.0, (self.notes_h.get() - view_h + BOTTOM_ROOM).max(0.0));
-            return;
+        let max = self.max_scroll();
+        self.scroll = self.scroll.clamp(0.0, max);
+        self.glide.limit(max);
+        if !self.glide.moving() {
+            self.glide.jump(self.scroll);
         }
-        let page = &self.pages[self.page];
-        let (_, rows) = stack(&self.row_heights(), &cards(&page.rows));
-        let total = Self::preview_room(page) + rows;
-        self.scroll = self.scroll.clamp(0.0, (total - view_h + BOTTOM_ROOM).max(0.0));
+    }
+
+    /// Puts the page at `at` at once; a glide on its way elsewhere ends.
+    fn scroll_to(&mut self, at: f32) {
+        self.scroll = at;
+        self.glide.jump(at);
+    }
+
+    /// The wheel turned: the page glides on from the speed it has.
+    fn wheel(&mut self, delta: i32) {
+        if !self.glide.moving() {
+            self.glide.jump(self.scroll);
+        }
+        self.glide.wheel(delta, WHEEL_STEP, self.max_scroll());
+    }
+
+    /// Glides on for `dt` seconds. True when the page has moved by a pixel of
+    /// the screen: anything less would look the same.
+    fn glide_on(&mut self, dt: f32, scale: f32) -> bool {
+        if !self.glide.moving() {
+            return false;
+        }
+        let at = on_pixel(self.glide.step(dt), scale);
+        let moved = at != self.scroll;
+        self.scroll = at;
+        moved
     }
 
     fn draw_page(&self, p: &mut Painter, area: RectF, hits: &mut Vec<(RectF, Hit)>) {
@@ -1659,7 +1734,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, glide: Glide::default(), drag: None, provider: 0, apps_said: None, unsaved: None, ptr, size: (W, H), flip: None, notes: None, releases: Vec::new(), notes_h: Cell::new(0.0), tray: Vec::new() };
         v.clamp_scroll();
         v
     }
@@ -1924,5 +1999,120 @@ mod tests {
         assert_eq!(under(&hits, Some((10.0, 20.0))), Some(a));
         assert_eq!(under(&hits, Some((10.0, 50.0))), None);
         assert_eq!(under(&hits, None), None);
+    }
+
+    /// What one frame of a scroll costs on the UI thread, on every page, with
+    /// surfaces no window shows. Run in release:
+    /// cargo test --release live_a_scrolled_settings_frame -- --ignored --nocapture
+    #[test]
+    #[ignore = "measures"]
+    fn live_a_scrolled_settings_frame_is_quick() {
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let (text, theme) = (TextCache::default(), Theme::default());
+        let scale = 1.5;
+        let surface = dev.create_surface(W * scale, H * scale).unwrap();
+        let measure = |name: &str, v: &mut View| {
+            let mut took: Vec<[f32; 2]> = (0..120)
+                .map(|k| {
+                    v.scroll = (k as f32 * 13.7) % 600.0;
+                    let t = Instant::now();
+                    v.clamp_scroll();
+                    let clamp = t.elapsed().as_secs_f32() * 1000.0;
+                    let mut hits = Vec::new();
+                    draw_on(&surface, &dev.dwrite, &text, &theme, scale, |p| v.draw(p, false, &mut hits)).unwrap();
+                    [clamp, t.elapsed().as_secs_f32() * 1000.0]
+                })
+                .collect();
+            let first = took[0][1];
+            took.sort_by(|a, b| a[1].total_cmp(&b[1]));
+            println!("{name:>16}: first {first:.1} ms, middle {:.2} ms (clamp {:.2}), slowest tenth {:.2} ms, worst {:.2} ms", took[60][1], took[60][0], took[108][1], took[119][1]);
+        };
+        for page in pages() {
+            measure(page.title, &mut view(page.title, Pointer::default()));
+        }
+        let mut v = view("Data & about", Pointer::default());
+        v.releases = notes::releases();
+        v.notes = Some(0);
+        measure("What's new", &mut v);
+    }
+
+    #[test]
+    fn a_notch_of_the_wheel_glides_there_on_whole_pixels() {
+        let mut v = view("Taskbar", Pointer::default());
+        v.wheel(-120);
+        assert_eq!(v.scroll, 0.0, "nothing jumps");
+        let mut seen = vec![0.0];
+        while v.glide.moving() {
+            if v.glide_on(1.0 / 60.0, 1.5) {
+                seen.push(v.scroll);
+            }
+            v.clamp_scroll();
+        }
+        assert_eq!(v.scroll, WHEEL_STEP);
+        assert!(seen.len() > 8, "{seen:?}");
+        assert!(seen.windows(2).all(|w| w[1] > w[0] && w[1] - w[0] < WHEEL_STEP / 2.0), "{seen:?}");
+        assert!(seen.iter().all(|y| (y * 1.5 - (y * 1.5).round()).abs() < 1e-3), "{seen:?}");
+    }
+
+    #[test]
+    fn a_glide_ends_with_the_page_it_was_on_and_at_its_end() {
+        let mut v = view("Taskbar", Pointer::default());
+        v.wheel(-1200);
+        v.glide_on(0.05, 1.0);
+        assert!(v.scroll > 0.0);
+        // Another page is opened meanwhile: it starts at its top and stays there.
+        v.scroll_to(0.0);
+        assert!(!v.glide_on(0.05, 1.0));
+        assert_eq!(v.scroll, 0.0);
+        // Far too many notches end where the page does.
+        v.wheel(-120_000);
+        while v.glide.moving() {
+            v.glide_on(0.05, 1.0);
+            v.clamp_scroll();
+        }
+        assert!((v.scroll - v.max_scroll()).abs() <= 0.5, "{} of {}", v.scroll, v.max_scroll());
+    }
+
+    /// The real window state on a window nobody sees: how many places the page
+    /// shows on its way after three notches, and how far apart in time.
+    /// cargo test --release live_the_wheel_glides_in_settings -- --ignored --nocapture
+    #[test]
+    #[ignore = "measures"]
+    fn live_the_wheel_glides_in_settings() {
+        use windows::Win32::UI::WindowsAndMessaging::{MSG, PM_REMOVE, PeekMessageW, WINDOW_EX_STYLE, WS_POPUP};
+        let _queue = crate::ui_thread().unwrap();
+        let dev = RenderDevice::new().unwrap();
+        let hwnd = unsafe { CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!(""), WS_POPUP, 0, 0, 1410, 990, None, None, None, None) }.unwrap();
+        let mut win = Win::new(hwnd, dev, 1.5).unwrap();
+        win.view.page = win.view.pages.iter().position(|p| p.title == "Taskbar").unwrap();
+        win.layout();
+        let start = Instant::now();
+        let mut shown: Vec<(f32, f32)> = vec![(0.0, win.view.scroll)];
+        let mut notches = 0;
+        while start.elapsed() < Duration::from_millis(900) {
+            let ms = start.elapsed().as_secs_f32() * 1000.0;
+            if notches < 3 && ms >= notches as f32 * 90.0 {
+                notches += 1;
+                win.handle(WM_MOUSEWHEEL, WPARAM((-120i16 as u16 as usize) << 16), LPARAM(0));
+            }
+            let mut m = MSG::default();
+            while unsafe { PeekMessageW(&mut m, Some(hwnd), 0, 0, PM_REMOVE) }.as_bool() {
+                win.handle(m.message, m.wParam, m.lParam);
+            }
+            if shown.last().unwrap().1 != win.view.scroll {
+                shown.push((ms, win.view.scroll));
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let gaps: Vec<f32> = shown[1..].windows(2).map(|w| w[1].0 - w[0].0).collect();
+        let far = shown.windows(2).map(|w| w[1].1 - w[0].1).fold(0.0, f32::max);
+        println!("{} places, longest wait {:.1} ms, longest move {far:.1} DIP, ends at {}", shown.len(), gaps.iter().cloned().fold(0.0, f32::max), win.view.scroll);
+        assert_eq!(win.view.scroll, 3.0 * WHEEL_STEP);
+        assert!(win.frames.is_none(), "the beat ends with the glide");
+        drop(win);
+        unsafe {
+            let _ = DestroyWindow(hwnd);
+        }
     }
 }

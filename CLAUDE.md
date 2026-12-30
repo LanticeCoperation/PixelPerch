@@ -95,7 +95,8 @@ Less memory and less CPU come first here. What was found to cost a lot
 - **Surfaces share large pictures**, and a small one that stays keeps all of
   its picture. What comes and goes is made on `RenderDevice::apart`.
 - **Text that moves by parts of a pixel** is drawn anew for each part. What
-  scrolls stops at whole pixels (`glide::on_pixel`).
+  scrolls stops at whole pixels (`glide::on_pixel`). The Settings window glides
+  the same way: move its page with `View::scroll_to`, never by setting `scroll`.
 - The driver keeps what it once needed, so the peak counts, not only the rest.
 
 `live_memory_step` prints what each thing done in Start leaves behind. A number
