@@ -859,3 +859,10 @@ under 1 min	menos de 1 min
 {}d	{}d
 {}h	{}h
 {}m	{}min
+Run	Executar
+Event Viewer	Visualizador de Eventos
+Computer Management	Gerenciamento do Computador
+Mobility Center	Central de Mobilidade
+Terminal	Terminal
+{} (administrator)	{} (administrador)
+File Explorer	Explorador de Arquivos

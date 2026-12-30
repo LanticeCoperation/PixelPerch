@@ -859,3 +859,10 @@ under 1 min	不到 1 分钟
 {}d	{}天
 {}h	{}小时
 {}m	{}分钟
+Run	运行
+Event Viewer	事件查看器
+Computer Management	计算机管理
+Mobility Center	移动中心
+Terminal	终端
+{} (administrator)	{} (管理员)
+File Explorer	文件资源管理器

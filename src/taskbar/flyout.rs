@@ -71,6 +71,8 @@ pub enum FlyoutKind {
 pub enum MenuOf {
     /// Right click on the app with this group key.
     Task(String),
+    /// Right click on Start.
+    Start,
     /// The apps that didn't fit.
     More,
     /// Right click on the Recycle Bin.
@@ -328,7 +330,7 @@ impl Flyout {
         let s = mon.scale;
         let (w, h) = ((size_dip.0 * s).round() as i32, (size_dip.1 * s).round() as i32);
         let gap = (GAP * s).round() as i32;
-        let r = if matches!(kind, FlyoutKind::Menu(MenuOf::Task(_))) {
+        let r = if matches!(kind, FlyoutKind::Menu(MenuOf::Task(_) | MenuOf::Start)) {
             geometry::beside(anchor, w, h, mon.rect, gap, side)
         } else {
             geometry::flyout_rect(anchor, w, h, mon.rect, gap, side)

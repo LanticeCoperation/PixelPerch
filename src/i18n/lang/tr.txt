@@ -859,3 +859,10 @@ under 1 min	1 dk'dan az
 {}d	{} g
 {}h	{} sa
 {}m	{} dk
+Run	Çalıştır
+Event Viewer	Olay Görüntüleyicisi
+Computer Management	Bilgisayar Yönetimi
+Mobility Center	Mobility Center
+Terminal	Terminal
+{} (administrator)	{} (yönetici)
+File Explorer	Dosya Gezgini

@@ -859,3 +859,10 @@ under 1 min	不到 1 分鐘
 {}d	{}天
 {}h	{}小時
 {}m	{}分鐘
+Run	執行
+Event Viewer	事件檢視器
+Computer Management	電腦管理
+Mobility Center	行動中心
+Terminal	終端機
+{} (administrator)	{} (系統管理員)
+File Explorer	檔案總管

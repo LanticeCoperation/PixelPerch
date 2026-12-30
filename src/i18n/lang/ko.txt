@@ -859,3 +859,10 @@ under 1 min	1분 미만
 {}d	{}일
 {}h	{}시간
 {}m	{}분
+Run	실행
+Event Viewer	이벤트 뷰어
+Computer Management	컴퓨터 관리
+Mobility Center	모바일 센터
+Terminal	터미널
+{} (administrator)	{}(관리자)
+File Explorer	파일 탐색기

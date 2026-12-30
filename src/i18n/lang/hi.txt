@@ -859,3 +859,10 @@ under 1 min	1 मिनट से कम
 {}d	{}दि
 {}h	{}घं
 {}m	{}मि
+Run	चलाएँ
+Event Viewer	इवेंट व्यूअर
+Computer Management	कंप्यूटर प्रबंधन
+Mobility Center	मोबिलिटी सेंटर
+Terminal	टर्मिनल
+{} (administrator)	{} (व्यवस्थापक)
+File Explorer	फ़ाइल एक्सप्लोरर

@@ -37,6 +37,7 @@ pub mod numkeys;
 pub mod peek;
 mod peekbar;
 mod quick;
+mod quicklinks;
 pub mod pins;
 mod relaunch;
 mod shortcuts;
@@ -250,14 +251,10 @@ thread_local! {
     static CREATED_MSG: u32 = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
 }
 
-/// Win+X: Windows' quick link menu, what its own Start gives on a right-click.
-#[cfg(test)]
-const WIN_X: [u16; 2] = shortcuts::KEYS_QUICK_LINKS;
-
 /// What a right-click on the dock opens.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RightMenu {
-    WinX,
+    Start,
     Task(usize),
     Tray(usize),
     Bin,
@@ -267,7 +264,7 @@ enum RightMenu {
 
 fn right_menu(hit: Option<BarHit>) -> RightMenu {
     match hit {
-        Some(BarHit::Start) => RightMenu::WinX,
+        Some(BarHit::Start) => RightMenu::Start,
         Some(BarHit::Task(g)) => RightMenu::Task(g),
         Some(BarHit::Tray(k)) => RightMenu::Tray(k),
         Some(BarHit::Bin) => RightMenu::Bin,
@@ -1671,7 +1668,7 @@ impl Host {
                 self.tip.hide();
                 let (x, y) = point(lp);
                 match right_menu(self.bars[i].hit(x, y)) {
-                    RightMenu::WinX => self.open_windows_ui(i, shortcuts::ShellUi::QuickLinks),
+                    RightMenu::Start => self.start_menu(i),
                     RightMenu::Task(g) => self.task_menu(i, g),
                     RightMenu::Tray(k) => self.click_tray(i, k, msg),
                     RightMenu::Bin => self.bin_menu(i),
@@ -1868,7 +1865,6 @@ impl Drop for Host {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::UI::Input::KeyboardAndMouse::VK_LWIN;
 
     #[test]
     fn a_window_that_flashes_or_comes_forward_before_it_has_a_button_is_read() {
@@ -1939,14 +1935,13 @@ mod tests {
     }
 
     #[test]
-    fn right_click_on_start_opens_windows_quick_link_menu() {
-        assert_eq!(right_menu(Some(BarHit::Start)), RightMenu::WinX);
+    fn right_click_on_start_opens_its_own_menu() {
+        assert_eq!(right_menu(Some(BarHit::Start)), RightMenu::Start);
         assert_eq!(right_menu(Some(BarHit::Task(2))), RightMenu::Task(2));
         assert_eq!(right_menu(Some(BarHit::More)), RightMenu::Nothing);
         assert_eq!(right_menu(Some(BarHit::Bin)), RightMenu::Bin);
         assert_eq!(right_menu(None), RightMenu::Dock, "an empty part keeps the dock's menu");
         assert_eq!(right_menu(Some(BarHit::Clock)), RightMenu::Dock);
-        assert_eq!(WIN_X, [VK_LWIN.0, b'X' as u16]);
     }
 
     #[test]

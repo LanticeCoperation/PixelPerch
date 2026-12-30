@@ -415,7 +415,6 @@ mod tests {
         let t = TaskbarCfg { start_opens: Opens::PixelPerch, search_opens: Opens::PixelPerch, ..t };
         assert_eq!(ours(&t, ShellUi::Start), Some(What::Start));
         assert_eq!(ours(&t, ShellUi::Search), Some(What::Search));
-        assert_eq!(ours(&t, ShellUi::QuickLinks), None, "a right click keeps Windows' menu");
     }
 
     #[test]

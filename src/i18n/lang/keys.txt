@@ -114,6 +114,7 @@ Color filters
 Colors
 Colours of the island
 Compact status icons
+Computer Management
 Connect
 Connected
 Connected, secured
@@ -175,12 +176,14 @@ Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Environment variables
 Error
+Event Viewer
 Events from the calendars you use
 Every screen
 Everything that changed in each version
 Export
 Extend
 Fetched from LRCLIB using only the song title and artist
+File Explorer
 File shelf
 Files
 Find an app
@@ -331,6 +334,7 @@ Minimal
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
+Mobility Center
 Mono
 Mono audio
 Month
@@ -532,6 +536,7 @@ Restore and restart
 Right
 Right-click an app to pin it here
 Rose
+Run
 Run as administrator
 Same as Windows
 Same as before
@@ -623,6 +628,7 @@ Taskbar
 Taskbar settings
 Tasks
 Temperature
+Terminal
 Text
 Text size
 That PDF can't be read
@@ -822,6 +828,7 @@ now
 permission wasn't given
 there is no app to update
 under 1 min
+{} (administrator)
 {} PDFs
 {} a day
 {} bytes

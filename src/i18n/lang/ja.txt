@@ -859,3 +859,10 @@ under 1 min	1 分未満
 {}d	{}日
 {}h	{}時間
 {}m	{}分
+Run	ファイル名を指定して実行
+Event Viewer	イベント ビューアー
+Computer Management	コンピューターの管理
+Mobility Center	モビリティ センター
+Terminal	ターミナル
+{} (administrator)	{} (管理者)
+File Explorer	エクスプローラー

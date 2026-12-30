@@ -18,16 +18,19 @@ use super::bar::{BarHit, ICON, TaskCell};
 use super::flyout::{self, Flyout, FlyoutKind, JumpKind, MenuOf, MenuRowKind, RowHit};
 use super::geometry;
 use super::jumplist::{self, JumpAction};
+use super::launcher::power;
 use super::pins::{self, PinTarget};
 use super::tasks::{self, Group, MiddleClick, PinKeys, TaskClick, TaskWindow, click_action, matches_pin};
 use super::tray::host::Icon;
+use super::quicklinks::{self, Line};
+use super::shortcuts::ShellUi;
 use super::{Host, LANG_MS, TIMER_FADE, TIMER_LANG, TIMER_TRAY_MENU, WM_MOUSEHOVER, WM_MOUSELEAVE, badges, bin, icons, lang, point, relaunch, track_leave, winwatch};
-use crate::config::{BarApps, BarHide, Rgba};
+use crate::config::{BarApps, BarHide, Rgba, Theme};
 use crate::events::AppEvent;
 use crate::layout::{RectF, RectI};
 use crate::log;
 use crate::settings::edit::{save_key, toml_array};
-use crate::ui::painter::{Align, TextStyle};
+use crate::ui::painter::{Align, Painter, TextStyle};
 use crate::window::tray::TrayCommand;
 use crate::i18n::{tr, trf};
 
@@ -59,7 +62,7 @@ const GLYPH_PAUSE: char = '\u{E769}';
 const GLYPH_PLAY: char = '\u{E768}';
 const GLYPH_REFRESH: char = '\u{E72C}';
 /// The pulse the island's own Task Manager tab wears too.
-const GLYPH_TASK_MANAGER: char = '\u{E9D9}';
+pub(super) const GLYPH_TASK_MANAGER: char = '\u{E9D9}';
 /// How long a dock click steers a window's minimise or restore animation (ms).
 const MIN_BAR_MS: u64 = 1500;
 
@@ -290,6 +293,8 @@ pub(super) enum MenuCmd {
     Language(isize),
     OpenBin,
     EmptyBin,
+    /// A line of Start's menu.
+    Quick(Line),
 }
 
 pub(super) struct MenuItem {
@@ -314,6 +319,45 @@ impl MenuItem {
     fn separator() -> Self {
         Self { kind: MenuRowKind::Separator, label: String::new(), glyph: None, icon: None, bold: false, cmd: None }
     }
+}
+
+/// The lines of a glass menu, each in its row.
+fn paint_menu(p: &mut Painter, rows: &[RectF], items: &[MenuItem], theme: &Theme) {
+    for (r, it) in rows.iter().zip(items) {
+        match it.kind {
+            MenuRowKind::Header => {
+                let st = TextStyle { size: HEADER_TEXT, weight: 600, color: theme.subtext, align: Align::Left, ..TextStyle::default() };
+                p.text(&it.label, RectF { x: r.x + ROW_INDENT, y: r.y + 3.0, w: r.w - 2.0 * ROW_INDENT, h: r.h - 3.0 }, &st);
+            }
+            MenuRowKind::Separator => {
+                let line = RectF { x: r.x + ROW_INDENT, y: r.y + (r.h - 1.0) / 2.0, w: r.w - 2.0 * ROW_INDENT, h: 1.0 };
+                p.round_rect(line, 0.0, Rgba(theme.text.0, theme.text.1, theme.text.2, SEP_ALPHA));
+            }
+            MenuRowKind::Item => {
+                let lead = RectF { x: r.x + ROW_INDENT, y: r.y + (r.h - MENU_ICON) / 2.0, w: MENU_ICON, h: MENU_ICON };
+                if let Some(bmp) = &it.icon {
+                    p.crisp_image(bmp, lead);
+                } else if let Some(g) = it.glyph {
+                    p.icon(g, lead, MENU_GLYPH, theme.text);
+                }
+                let st = TextStyle { size: ROW_TEXT, weight: if it.bold { 600 } else { 400 }, color: theme.text, align: Align::Left, ..TextStyle::default() };
+                let tx = lead.x + MENU_ICON + MENU_GAP;
+                p.text(&it.label, RectF { x: tx, w: r.x + r.w - tx - ROW_INDENT, ..*r }, &st);
+            }
+        }
+    }
+}
+
+/// Start's menu, with a line between its groups.
+fn quick_items(groups: Vec<Vec<Line>>) -> Vec<MenuItem> {
+    let mut items = Vec::new();
+    for group in groups {
+        if !items.is_empty() {
+            items.push(MenuItem::separator());
+        }
+        items.extend(group.into_iter().map(|l| MenuItem::item(l.label(), Some(l.glyph()), None, false, MenuCmd::Quick(l))));
+    }
+    items
 }
 
 /// The Recycle Bin's menu: nothing to empty, nothing offered.
@@ -766,6 +810,16 @@ impl Host {
         self.toggle_menu(i, MenuOf::Bin, items, anchor, flyout::MENU_W);
     }
 
+    /// Right click on Start: what Windows' own Win+X menu offers, beside this
+    /// button (Windows' comes up beside its own, hidden one).
+    pub(super) fn start_menu(&mut self, i: usize) {
+        let Some(anchor) = self.bars[i].part_on_screen(BarHit::Start) else { return };
+        let b = &self.bars[i];
+        let max_h = flyout::menu_max_height(anchor, b.monitor.rect, b.monitor.scale, b.side);
+        let items = quick_items(quicklinks::fit(quicklinks::groups(quicklinks::has()), max_h));
+        self.toggle_menu(i, MenuOf::Start, items, Some(anchor), flyout::MENU_TASK_W);
+    }
+
     /// The keyboard languages, the one in use in bold; picking one switches.
     pub(super) fn lang_menu(&mut self, i: usize) {
         // The menu takes the focus: the switch goes to the app in front now.
@@ -834,29 +888,7 @@ impl Host {
         let (rows, _) = flyout::menu_layout(&kinds, f.menu_width);
         let theme = &self.theme;
         let res = f.flyout.draw(&self.dev, &self.text, theme, |p| {
-            for (r, it) in rows.iter().zip(&f.items) {
-                match it.kind {
-                    MenuRowKind::Header => {
-                        let st = TextStyle { size: HEADER_TEXT, weight: 600, color: theme.subtext, align: Align::Left, ..TextStyle::default() };
-                        p.text(&it.label, RectF { x: r.x + ROW_INDENT, y: r.y + 3.0, w: r.w - 2.0 * ROW_INDENT, h: r.h - 3.0 }, &st);
-                    }
-                    MenuRowKind::Separator => {
-                        let line = RectF { x: r.x + ROW_INDENT, y: r.y + (r.h - 1.0) / 2.0, w: r.w - 2.0 * ROW_INDENT, h: 1.0 };
-                        p.round_rect(line, 0.0, Rgba(theme.text.0, theme.text.1, theme.text.2, SEP_ALPHA));
-                    }
-                    MenuRowKind::Item => {
-                        let lead = RectF { x: r.x + ROW_INDENT, y: r.y + (r.h - MENU_ICON) / 2.0, w: MENU_ICON, h: MENU_ICON };
-                        if let Some(bmp) = &it.icon {
-                            p.crisp_image(bmp, lead);
-                        } else if let Some(g) = it.glyph {
-                            p.icon(g, lead, MENU_GLYPH, theme.text);
-                        }
-                        let st = TextStyle { size: ROW_TEXT, weight: if it.bold { 600 } else { 400 }, color: theme.text, align: Align::Left, ..TextStyle::default() };
-                        let tx = lead.x + MENU_ICON + MENU_GAP;
-                        p.text(&it.label, RectF { x: tx, w: r.x + r.w - tx - ROW_INDENT, ..*r }, &st);
-                    }
-                }
-            }
+            paint_menu(p, &rows, &f.items, theme);
         });
         if let Err(e) = res {
             log::debug(&format!("taskbar menu draw failed: {e}"));
@@ -909,6 +941,13 @@ impl Host {
             MenuCmd::Start(exe) => crate::controls::system::open(&exe),
             MenuCmd::OpenBin => bin::open(),
             MenuCmd::EmptyBin => bin::empty(),
+            MenuCmd::Quick(line) => match line {
+                Line::TaskManager => self.tx.send(AppEvent::Run(TrayCommand::OpenTaskManager)),
+                Line::Search => self.open_windows_ui(i, ShellUi::Search),
+                Line::Desktop => self.open_windows_ui(i, ShellUi::Desktop),
+                Line::Power(p) => power::run(p, self.bars[i].hwnd),
+                line => line.open(),
+            },
             MenuCmd::SetAutohide(on) => self.save("autohide", if on { "true" } else { "false" }),
             MenuCmd::Language(hkl) => {
                 lang::switch_to(self.lang_target, hkl);
@@ -1482,6 +1521,26 @@ mod tests {
         assert_eq!(task_lines(true, 1, false), [TaskLine::Unpin, TaskLine::CloseOne]);
         assert_eq!(task_lines(false, 3, false), [TaskLine::Pin, TaskLine::CloseAll]);
         assert_eq!((TaskLine::Unpin.label(), TaskLine::CloseAll.label()), ("Unpin from taskbar", "Close all windows"));
+    }
+
+    /// Start's menu, whole and on a low screen, into NP_SHOTS.
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_start_menu() {
+        use crate::ui::painter::shot;
+        if let Ok(code) = std::env::var("NP_LANG") {
+            crate::i18n::apply(&code);
+        }
+        let has = quicklinks::Has { battery: true, power: power::Can { sleep: true, standby: false, hibernate: true } };
+        for (name, max_h) in [("start-menu", f32::MAX), ("start-menu-low", 560.0)] {
+            let items = quick_items(quicklinks::fit(quicklinks::groups(has), max_h));
+            let kinds: Vec<MenuRowKind> = items.iter().map(|it| it.kind).collect();
+            let (rows, (w, h)) = flyout::menu_layout(&kinds, flyout::MENU_TASK_W);
+            shot::clear(name, w as u32, h as u32, |p| {
+                p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 12.0, Rgba(0x26, 0x24, 0x2E, 0xFF));
+                paint_menu(p, &rows, &items, &Theme::default());
+            });
+        }
     }
 
     #[test]

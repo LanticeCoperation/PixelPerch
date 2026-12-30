@@ -1,5 +1,5 @@
 //! Opening Windows' own UI from the dock (Start, Search, Quick Settings,
-//! Notification Center, Quick Links and Show Desktop).
+//! Notification Center and Show Desktop).
 //!
 //! The dock keeps `WS_EX_NOACTIVATE` so clicking it does not steal focus from
 //! the active app. When a windowed game is in the foreground, however, leaving
@@ -39,7 +39,6 @@ pub const KEYS_SEARCH: [u16; 2] = [VK_LWIN.0, b'S' as u16];
 pub const KEYS_QUICK: [u16; 2] = quick::WIN_A;
 pub const KEYS_NOTIFICATIONS_11: [u16; 2] = [VK_LWIN.0, b'N' as u16];
 pub const KEYS_DESKTOP: [u16; 2] = [VK_LWIN.0, b'D' as u16];
-pub const KEYS_QUICK_LINKS: [u16; 2] = [VK_LWIN.0, b'X' as u16];
 
 /// Windows UI surface triggered from the dock.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,7 +48,6 @@ pub enum ShellUi {
     QuickSettings,
     Notifications,
     Desktop,
-    QuickLinks,
 }
 
 /// What held the foreground when the dock button was clicked.
@@ -151,10 +149,6 @@ pub fn plan(ui: ShellUi, front: FrontKind, was_open: bool, open_now: bool, is_wi
                 FrontKind::Other | FrontKind::Fullscreen | FrontKind::None => Dispatch::HandoffThenSend { keys, start_fallback: false },
             }
         }
-        ShellUi::QuickLinks => match front {
-            FrontKind::Ours | FrontKind::ShellPanel => Dispatch::SendDirect(&KEYS_QUICK_LINKS),
-            FrontKind::Other | FrontKind::Fullscreen | FrontKind::None => Dispatch::HandoffThenSend { keys: &KEYS_QUICK_LINKS, start_fallback: false },
-        },
         ShellUi::Desktop => Dispatch::ToggleDesktop,
     }
 }
@@ -426,10 +420,6 @@ mod tests {
             plan(ShellUi::Notifications, FrontKind::Other, false, false, true),
             Dispatch::HandoffThenSend { keys: &KEYS_NOTIFICATIONS_11, start_fallback: false }
         );
-        assert_eq!(
-            plan(ShellUi::QuickLinks, FrontKind::Other, false, false, true),
-            Dispatch::HandoffThenSend { keys: &KEYS_QUICK_LINKS, start_fallback: false }
-        );
     }
 
     #[test]
@@ -439,7 +429,6 @@ mod tests {
             assert_eq!(plan(ShellUi::Search, front, false, false, true), Dispatch::SendDirect(&KEYS_SEARCH));
             assert_eq!(plan(ShellUi::QuickSettings, front, false, false, true), Dispatch::SendDirect(&KEYS_QUICK));
             assert_eq!(plan(ShellUi::Notifications, front, false, false, true), Dispatch::SendDirect(&KEYS_NOTIFICATIONS_11));
-            assert_eq!(plan(ShellUi::QuickLinks, front, false, false, true), Dispatch::SendDirect(&KEYS_QUICK_LINKS));
         }
     }
 

@@ -860,3 +860,10 @@ under 1 min	פחות מדקה
 {}d	{} ימ'
 {}h	{} שע'
 {}m	{} דק'
+Run	הפעלה
+Event Viewer	מציג האירועים
+Computer Management	ניהול המחשב
+Mobility Center	מרכז הניידות
+Terminal	מסוף
+{} (administrator)	{} (מנהל מערכת)
+File Explorer	סייר הקבצים

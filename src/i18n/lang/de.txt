@@ -859,3 +859,10 @@ under 1 min	unter 1 Min.
 {}d	{} Tg.
 {}h	{} Std.
 {}m	{} Min.
+Run	Ausführen
+Event Viewer	Ereignisanzeige
+Computer Management	Computerverwaltung
+Mobility Center	Mobilitätscenter
+Terminal	Terminal
+{} (administrator)	{} (Administrator)
+File Explorer	Datei-Explorer

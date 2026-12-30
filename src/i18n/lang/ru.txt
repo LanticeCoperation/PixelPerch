@@ -859,3 +859,10 @@ under 1 min	менее 1 мин
 {}d	{} дн.
 {}h	{} ч
 {}m	{} мин
+Run	Выполнить
+Event Viewer	Просмотр событий
+Computer Management	Управление компьютером
+Mobility Center	Центр мобильности
+Terminal	Терминал
+{} (administrator)	{} (администратор)
+File Explorer	Проводник
