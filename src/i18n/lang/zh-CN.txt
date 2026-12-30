@@ -12,6 +12,7 @@
 1 year	1 年
 2 weeks	2 周
 2 years	2 年
+24-hour clock on the island	灵动岛使用 24 小时制
 3 months	3 个月
 7 days	7 天
 A note before events	日程前提醒
@@ -652,6 +653,7 @@ The backup couldn't be saved.	无法保存备份。
 The button beside Start	“开始”旁边的按钮
 The clipboard has no link or program path.	剪贴板中没有链接或程序路径。
 The closed island stays a thin line; hover it to see the music	收起的灵动岛保持为细线；悬停即可查看音乐
+The date comes first, whatever format Windows uses	日期显示在前，不受 Windows 格式影响
 The dock sits in the middle of this edge	程序坞位于此边缘的中间
 The last ones show here	最近的截图会显示在这里
 The light square behind the icon you point at	指针所指图标后面的浅色方块

@@ -5,6 +5,7 @@
 1 year
 2 weeks
 2 years
+24-hour clock on the island
 3 months
 7 days
 A note before events
@@ -645,6 +646,7 @@ The backup couldn't be saved.
 The button beside Start
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
+The date comes first, whatever format Windows uses
 The dock sits in the middle of this edge
 The last ones show here
 The light square behind the icon you point at

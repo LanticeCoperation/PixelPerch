@@ -239,6 +239,11 @@ pub fn pages() -> Vec<Page> {
                     },
                 ),
                 row(
+                    k!("24-hour clock on the island"),
+                    k!("The date comes first, whatever format Windows uses"),
+                    toggle("island", "clock_24h", |c| c.island.clock_24h),
+                ),
+                row(
                     k!("Show seconds on the clock"),
                     k!("Updates every second on the island, dock and Start"),
                     toggle("general", "clock_seconds", |c| c.general.clock_seconds),
@@ -838,7 +843,7 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..4, 4..10, 10..15, 15..16]);
+        assert_eq!(cards_of("General"), [0..3, 3..4, 4..10, 10..16, 16..17]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..10, 10..13]);
         let behaviour = cards_of("Behaviour");

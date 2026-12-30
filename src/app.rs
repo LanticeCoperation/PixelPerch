@@ -445,9 +445,9 @@ fn draw_live_title(p: &mut Painter, full: RectF, l: &crate::panels::Live, theme:
 }
 
 /// The song with the time at its end, which takes the room it needs.
-fn draw_live_title_and_clock(p: &mut Painter, full: RectF, l: &crate::panels::Live, theme: &crate::config::Theme) {
+fn draw_live_title_and_clock(p: &mut Painter, full: RectF, l: &crate::panels::Live, theme: &crate::config::Theme, h24: bool) {
     let has_lyric = live_lyric(l).is_some();
-    let time = clock::clock_text().0;
+    let time = clock::island_time(h24);
     let w = p.text_width(&time, &live_clock_font(has_lyric).style(theme)).ceil() + 1.0;
     let lines = live_text_layout(live_content_area(full, has_lyric), l, Some(w));
     draw_live_lines(p, &lines, theme);
@@ -494,9 +494,11 @@ fn draw_indicator(p: &mut Painter, ind: &crate::panels::StripIndicator, slot: Re
 }
 
 /// The closed island with nothing going on: the time, the day (or what is
-/// left of a running timer), and a dot for unread notifications.
-fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, date: ClockDate, dot: Option<crate::panels::StripIndicator>, countdown: Option<String>, scale: f32) {
-    let time = clock::clock_text().0;
+/// left of a running timer), and a dot for unread notifications. With `h24`
+/// the day stands before the time.
+fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, (date, h24): (ClockDate, bool), dot: Option<crate::panels::StripIndicator>, countdown: Option<String>, scale: f32) {
+    let time = clock::island_time(h24);
+    let day_first = h24 && countdown.is_none();
     let soft_color = if countdown.is_some() { theme.accent } else { theme.subtext };
     let day = countdown.unwrap_or_else(|| clock::day_text(date));
     let base_text = IDLE_TEXT * scale;
@@ -516,9 +518,10 @@ fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, date: C
     let tw = width(p, &time, &bold);
     let (gap, dw) = if show_day { (base_gap * k, width(p, &day, &soft)) } else { (0.0, 0.0) };
     let x = area.x + ((area.w - tw - gap - dw - mark) / 2.0).max(base_pad);
-    p.text(&time, RectF { x, y: area.y, w: tw, h: area.h }, &bold);
+    let (time_x, day_x) = if day_first { (x + dw + gap, x) } else { (x, x + tw + gap) };
+    p.text(&time, RectF { x: time_x, y: area.y, w: tw, h: area.h }, &bold);
     if show_day {
-        p.text(&day, RectF { x: x + tw + gap, y: area.y, w: dw, h: area.h }, &soft);
+        p.text(&day, RectF { x: day_x, y: area.y, w: dw, h: area.h }, &soft);
     }
     if let Some(d) = dot {
         draw_indicator(p, &d, RectF { x: x + tw + gap + dw + 2.0, y: area.y, w: mark - 2.0, h: area.h }, 9.0 * scale, theme.accent);
@@ -1331,7 +1334,7 @@ impl App {
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
         let clock_on = self.cfg.current.music.clock;
-        let date = self.cfg.current.island.clock_date;
+        let (date, h24) = (self.cfg.current.island.clock_date, self.cfg.current.island.clock_24h);
         let clock_scale = self.cfg.current.island.clock_scale();
         let panels = &mut self.panels;
         let mut hits = Vec::new();
@@ -1360,7 +1363,7 @@ impl App {
                 }
                 SizeClass::Idle => {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
-                    draw_idle(p, full, &theme, date, dot, panels.iter().find_map(|p| p.countdown()), clock_scale);
+                    draw_idle(p, full, &theme, (date, h24), dot, panels.iter().find_map(|p| p.countdown()), clock_scale);
                 }
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
@@ -1376,10 +1379,10 @@ impl App {
                         }
                         match live_middle(size, clock_on) {
                             LiveMiddle::Title => draw_live_title(p, full, l, &theme),
-                            LiveMiddle::TitleAndClock => draw_live_title_and_clock(p, full, l, &theme),
+                            LiveMiddle::TitleAndClock => draw_live_title_and_clock(p, full, l, &theme, h24),
                             LiveMiddle::Clock => {
                                 let dot = panels.iter().find_map(|p| p.strip_indicator());
-                                draw_idle(p, live_title_area(full), &theme, date, dot, panels.iter().find_map(|p| p.countdown()), 1.0);
+                                draw_idle(p, live_title_area(full), &theme, (date, h24), dot, panels.iter().find_map(|p| p.countdown()), 1.0);
                             }
                             LiveMiddle::Empty => {}
                         }
@@ -3538,7 +3541,7 @@ mod tests {
         let (w, h) = island_size_dip(&cfg, SizeClass::Music);
         crate::ui::painter::shot::take("closed-song-clock", w as u32, 2 * h as u32, |p| {
             let full = RectF { x: 0.0, y: 0.0, w, h };
-            draw_live_title_and_clock(p, full, &live, &theme);
+            draw_live_title_and_clock(p, full, &live, &theme, false);
             draw_live_title(p, RectF { y: h, ..full }, &live, &theme);
         });
     }
@@ -3821,6 +3824,20 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_closed() {
         let theme = crate::config::Theme::default();
-        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, ClockDate::Day, None, None, 1.0));
+        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, (ClockDate::Day, false), None, None, 1.0));
+    }
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_closed_24_hours() {
+        let theme = crate::config::Theme::default();
+        clock::set_seconds(true);
+        for (name, w, h, scale) in [("closed-24h", 176.0, 30.0, 1.0), ("closed-24h-large", 264.0, 45.0, 1.5)] {
+            crate::ui::painter::shot::clear(name, w as u32, h as u32, |p| {
+                p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 12.0, theme.tint);
+                draw_idle(p, RectF { x: 0.0, y: 0.0, w, h }, &theme, (ClockDate::Iso, true), None, None, scale);
+            });
+        }
+        clock::set_seconds(false);
     }
 }

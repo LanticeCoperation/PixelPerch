@@ -13,6 +13,7 @@
 1 year	שנה
 2 weeks	שבועיים
 2 years	שנתיים
+24-hour clock on the island	שעון 24 שעות באי
 3 months	3 חודשים
 7 days	7 ימים
 A note before events	תזכורת לפני אירועים
@@ -653,6 +654,7 @@ The backup couldn't be saved.	לא ניתן היה לשמור את הגיבוי.
 The button beside Start	הלחצן שליד התחל
 The clipboard has no link or program path.	אין בלוח ההעתקה קישור או נתיב של תוכנה.
 The closed island stays a thin line; hover it to see the music	האי הסגור נשאר קו דק; רחף מעליו כדי לראות את המוזיקה
+The date comes first, whatever format Windows uses	התאריך מופיע ראשון, בלי קשר לתבנית של Windows
 The dock sits in the middle of this edge	תחנת העגינה ממוקמת באמצע הקצה הזה
 The last ones show here	האחרונים מוצגים כאן
 The light square behind the icon you point at	הריבוע הבהיר מאחורי הסמל שמצביעים עליו

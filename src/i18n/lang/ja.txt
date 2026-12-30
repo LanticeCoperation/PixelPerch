@@ -12,6 +12,7 @@
 1 year	1 年
 2 weeks	2 週間
 2 years	2 年
+24-hour clock on the island	アイランドの時計を24時間表示
 3 months	3 か月
 7 days	7 日間
 A note before events	予定の前に通知
@@ -652,6 +653,7 @@ The backup couldn't be saved.	バックアップを保存できませんでし�
 The button beside Start	スタートの隣のボタン
 The clipboard has no link or program path.	クリップボードにリンクやプログラムのパスがありません。
 The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
+The date comes first, whatever format Windows uses	Windows の形式に関係なく、日付が先に表示されます
 The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
 The last ones show here	最近のスクリーンショットがここに表示されます
 The light square behind the icon you point at	ポインターを合わせたアイコンの後ろの明るい四角

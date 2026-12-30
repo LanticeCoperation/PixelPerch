@@ -64,6 +64,21 @@ pub fn clock_text() -> (String, String) {
     (time_text(time_flags(seconds(), false)), date_text())
 }
 
+/// The time on the closed island: in the user's own format, or with 24 hours
+/// whatever Windows uses.
+pub fn island_time(h24: bool) -> String {
+    if !h24 {
+        return clock_text().0;
+    }
+    time_picture(None, if seconds() { w!("HH':'mm':'ss") } else { w!("HH':'mm") })
+}
+
+fn time_picture(time: Option<*const SYSTEMTIME>, picture: PCWSTR) -> String {
+    let mut buf = [0u16; 64];
+    let n = unsafe { GetTimeFormatEx(PCWSTR::null(), TIME_FORMAT_FLAGS(0), time, picture, Some(&mut buf)) };
+    wide_to_string(&buf, n)
+}
+
 /// The narrow bar's clock, as Windows shows it there: ("8:45", "12/6").
 pub fn clock_text_short() -> (String, String) {
     let year = unsafe { GetLocalTime() }.wYear;
@@ -191,6 +206,15 @@ mod tests {
         let (weekday, day) = (day_text(ClockDate::Weekday), day_text(ClockDate::Day));
         // Chinese, Japanese and Korean write the weekday last.
         assert!(!weekday.is_empty() && day.contains(&weekday) && day.len() > weekday.len(), "{weekday} / {day}");
+    }
+
+    #[test]
+    fn the_island_can_show_24_hours_whatever_windows_uses() {
+        let at = |h| SYSTEMTIME { wYear: 2026, wMonth: 12, wDay: 30, wHour: h, wMinute: 5, wSecond: 9, ..Default::default() };
+        assert_eq!(time_picture(Some(&at(14)), w!("HH':'mm':'ss")), "14:05:09");
+        assert_eq!(time_picture(Some(&at(0)), w!("HH':'mm")), "00:05");
+        let shown = island_time(true);
+        assert!(shown.chars().all(|c| c.is_ascii_digit() || c == ':'), "no AM or PM: {shown}");
     }
 
     #[test]

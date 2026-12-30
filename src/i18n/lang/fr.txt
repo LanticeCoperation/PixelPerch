@@ -12,6 +12,7 @@
 1 year	1 an
 2 weeks	2 semaines
 2 years	2 ans
+24-hour clock on the island	Horloge 24 heures sur l'îlot
 3 months	3 mois
 7 days	7 jours
 A note before events	Une alerte avant les événements
@@ -652,6 +653,7 @@ The backup couldn't be saved.	La sauvegarde n’a pas pu être enregistrée.
 The button beside Start	Le bouton à côté de Démarrer
 The clipboard has no link or program path.	Le presse-papiers ne contient ni lien ni chemin de programme.
 The closed island stays a thin line; hover it to see the music	L'îlot fermé reste une ligne fine ; survolez-le pour voir la musique
+The date comes first, whatever format Windows uses	La date vient d'abord, quel que soit le format de Windows
 The dock sits in the middle of this edge	Le dock se place au milieu de ce bord
 The last ones show here	Vos captures récentes s’affichent ici
 The light square behind the icon you point at	Le carré clair derrière l'icône pointée

@@ -12,6 +12,7 @@
 1 year	1 năm
 2 weeks	2 tuần
 2 years	2 năm
+24-hour clock on the island	Đồng hồ 24 giờ trên đảo
 3 months	3 tháng
 7 days	7 ngày
 A note before events	Nhắc nhở trước sự kiện
@@ -652,6 +653,7 @@ The backup couldn't be saved.	Không thể lưu bản sao lưu.
 The button beside Start	Nút bên cạnh Start
 The clipboard has no link or program path.	Bộ nhớ tạm không có liên kết hay đường dẫn chương trình.
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
+The date comes first, whatever format Windows uses	Ngày hiển thị trước, bất kể định dạng của Windows
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
 The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đây
 The light square behind the icon you point at	Ô vuông sáng phía sau biểu tượng bạn trỏ vào

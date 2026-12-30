@@ -12,6 +12,7 @@
 1 year	1 Jahr
 2 weeks	2 Wochen
 2 years	2 Jahre
+24-hour clock on the island	24-Stunden-Uhr auf der Insel
 3 months	3 Monate
 7 days	7 Tage
 A note before events	Hinweis vor Terminen
@@ -652,6 +653,7 @@ The backup couldn't be saved.	Die Sicherung konnte nicht gespeichert werden.
 The button beside Start	Die Schaltfläche neben Start
 The clipboard has no link or program path.	Die Zwischenablage enthält keinen Link und keinen Programmpfad.
 The closed island stays a thin line; hover it to see the music	Die geschlossene Insel bleibt eine dünne Linie; zeigen Sie darauf, um die Musik zu sehen
+The date comes first, whatever format Windows uses	Das Datum steht zuerst, egal welches Format Windows nutzt
 The dock sits in the middle of this edge	Das Dock sitzt mittig an diesem Rand
 The last ones show here	Hier erscheinen Ihre letzten Screenshots
 The light square behind the icon you point at	Das helle Quadrat hinter dem Symbol, auf das du zeigst

@@ -12,6 +12,7 @@
 1 year	1 年
 2 weeks	2 週
 2 years	2 年
+24-hour clock on the island	靈動島使用 24 小時制
 3 months	3 個月
 7 days	7 天
 A note before events	活動前提醒
@@ -652,6 +653,7 @@ The backup couldn't be saved.	無法儲存備份。
 The button beside Start	「開始」旁邊的按鈕
 The clipboard has no link or program path.	剪貼簿中沒有連結或程式路徑。
 The closed island stays a thin line; hover it to see the music	收起的靈動島保持為細線；懸停即可檢視音樂
+The date comes first, whatever format Windows uses	日期顯示在前，不受 Windows 格式影響
 The dock sits in the middle of this edge	工作列位於此邊緣的中間
 The last ones show here	最近的截圖會顯示在這裡
 The light square behind the icon you point at	指標所指圖示後面的淺色方塊

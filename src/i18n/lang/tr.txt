@@ -12,6 +12,7 @@
 1 year	1 yıl
 2 weeks	2 hafta
 2 years	2 yıl
+24-hour clock on the island	Adada 24 saatlik saat
 3 months	3 ay
 7 days	7 gün
 A note before events	Etkinliklerden önce hatırlatma
@@ -652,6 +653,7 @@ The backup couldn't be saved.	Yedek kaydedilemedi.
 The button beside Start	Başlat'ın yanındaki düğme
 The clipboard has no link or program path.	Panoda bağlantı veya program yolu yok.
 The closed island stays a thin line; hover it to see the music	Kapalıyken ince bir çizgi görünür. Müzik bilgileri için işaretçiyi üzerine getirin
+The date comes first, whatever format Windows uses	Windows hangi biçimi kullanırsa kullansın önce tarih gelir
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
 The last ones show here	Son ekran görüntüleri burada görünür
 The light square behind the icon you point at	İşaret ettiğiniz simgenin arkasındaki açık renkli kare

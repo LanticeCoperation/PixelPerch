@@ -12,6 +12,7 @@
 1 year	1년
 2 weeks	2주
 2 years	2년
+24-hour clock on the island	아일랜드에 24시간제 시계
 3 months	3개월
 7 days	7일
 A note before events	일정 전 알림
@@ -652,6 +653,7 @@ The backup couldn't be saved.	백업을 저장하지 못했습니다.
 The button beside Start	시작 옆의 단추
 The clipboard has no link or program path.	클립보드에 링크나 프로그램 경로가 없습니다.
 The closed island stays a thin line; hover it to see the music	닫힌 아일랜드가 얇은 선으로 유지됩니다. 포인터를 올리면 음악이 보입니다
+The date comes first, whatever format Windows uses	Windows 형식과 관계없이 날짜가 먼저 표시됩니다
 The dock sits in the middle of this edge	독이 이 가장자리의 가운데에 놓입니다
 The last ones show here	최근 스크린샷이 여기에 표시됩니다
 The light square behind the icon you point at	포인터로 가리킨 아이콘 뒤의 밝은 사각형

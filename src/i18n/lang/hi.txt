@@ -12,6 +12,7 @@
 1 year	1 साल
 2 weeks	2 हफ़्ते
 2 years	2 साल
+24-hour clock on the island	आइलैंड पर 24 घंटे की घड़ी
 3 months	3 महीने
 7 days	7 दिन
 A note before events	इवेंट से पहले रिमाइंडर
@@ -652,6 +653,7 @@ The backup couldn't be saved.	बैकअप सहेजा नहीं ज�
 The button beside Start	Start के बगल वाला बटन
 The clipboard has no link or program path.	क्लिपबोर्ड में कोई लिंक या प्रोग्राम पाथ नहीं है।
 The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
+The date comes first, whatever format Windows uses	तारीख पहले आती है, Windows का फ़ॉर्मेट कुछ भी हो
 The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
 The last ones show here	हाल के स्क्रीनशॉट यहाँ दिखेंगे
 The light square behind the icon you point at	जिस आइकन पर पॉइंटर है उसके पीछे का हल्का चौकोर

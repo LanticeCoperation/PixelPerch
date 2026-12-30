@@ -187,6 +187,9 @@ pub struct IslandCfg {
     pub dodge: Dodge,
     pub idle: Idle,
     pub clock_date: ClockDate,
+    /// The date first and the time with 24 hours, whatever Windows uses:
+    /// "2026-12-16 14:05". Off: the time as Windows writes it, then the date.
+    pub clock_24h: bool,
     pub slim_w: f32,
     pub slim_h: f32,
     /// The closed island in its theme's colour, solid: what is behind it
@@ -242,6 +245,7 @@ impl Default for IslandCfg {
             dodge: Dodge::Slim,
             idle: Idle::Clock,
             clock_date: ClockDate::Day,
+            clock_24h: false,
             slim_w: 120.0,
             slim_h: 6.0,
             solid: false,
@@ -1543,6 +1547,12 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     fn show_on_notification_defaults_off_and_parses() {
         assert!(!parse("").unwrap().taskbar.show_on_notification);
         assert!(parse("[taskbar]\nshow_on_notification = true\n").unwrap().taskbar.show_on_notification);
+    }
+
+    #[test]
+    fn the_islands_24_hours_default_off_and_parse() {
+        assert!(!parse("").unwrap().island.clock_24h);
+        assert!(parse("[island]\nclock_24h = true\n").unwrap().island.clock_24h);
     }
 
     #[test]

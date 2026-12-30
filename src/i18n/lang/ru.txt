@@ -12,6 +12,7 @@
 1 year	1 год
 2 weeks	2 недели
 2 years	2 года
+24-hour clock on the island	24-часовой формат на островке
 3 months	3 месяца
 7 days	7 дней
 A note before events	Напоминание перед событиями
@@ -652,6 +653,7 @@ The backup couldn't be saved.	Не удалось сохранить резер�
 The button beside Start	Кнопка рядом с «Пуском»
 The clipboard has no link or program path.	В буфере обмена нет ссылки или пути к программе.
 The closed island stays a thin line; hover it to see the music	Закрытый остров остаётся тонкой линией; наведите указатель, чтобы увидеть музыку
+The date comes first, whatever format Windows uses	Сначала дата, какой бы формат ни был в Windows
 The dock sits in the middle of this edge	Док располагается посередине этого края
 The last ones show here	Здесь появятся последние снимки экрана
 The light square behind the icon you point at	Светлый квадрат за значком, на который вы указываете

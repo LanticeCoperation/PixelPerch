@@ -180,7 +180,8 @@ empty pill, or nothing at all until you point at it (**Hidden**, good for OLED
 screens). That is in **Settings** too.
 
 **The closed clock** can be up to 150% bigger (**Settings, Appearance**), and show
-the weekday, the date or only the time (**Settings, General**). It can also stay
+the weekday, the date or only the time (**Settings, General**), and the date first
+with 24 hours, as in `2026-12-31 23:59`. It can also stay
 while an app is in fullscreen.
 
 **Opening it**: point at the island, or click it if you prefer; a key can open
