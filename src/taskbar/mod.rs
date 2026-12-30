@@ -62,6 +62,7 @@ pub(super) fn pace() -> f32 {
     PACE.with(Cell::get)
 }
 use std::collections::{HashMap, VecDeque};
+use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Power::{HPOWERNOTIFY, RegisterPowerSettingNotification, UnregisterPowerSettingNotification};
@@ -402,6 +403,8 @@ struct Host {
     before_launcher: Option<isize>,
     /// How often its memory is still to be given back (`RenderDevice::rest`).
     rests_left: u32,
+    /// When the once-per-minute dock housekeeping last ran.
+    last_minute_tick: Instant,
 }
 
 /// Runs `f` on the host unless it is already running; `None` when busy.
@@ -517,6 +520,7 @@ fn sync_in_place(h: &mut Host, cfg: &Config, pins_changed: bool) {
     if h.flyout.as_ref().is_some_and(|f| f.flyout.kind == flyout::FlyoutKind::TrayOverflow && !h.bar_has_tray(f.bar)) {
         h.close_flyout();
     }
+    h.arm_clock();
     h.arm_live_speed();
     h.watch_bin();
     h.redraw_all();
@@ -755,6 +759,7 @@ impl Host {
             launcher_dev: None,
             before_launcher: None,
             rests_left: 0,
+            last_minute_tick: Instant::now(),
         };
         if mode == Mode::Real {
             // The watchdog first: from the moment Windows' bar is hidden,
@@ -1000,6 +1005,7 @@ impl Host {
         let (tray, chevron) = self.tray_scene(i);
         BarScene {
             clock: self.cfg.clock.then(|| if self.side.is_vertical() { clock::clock_text_short() } else { clock::clock_text() }),
+            clock_seconds: self.whole.general.clock_seconds,
             accent: self.theme.accent,
             hover: self.hover.filter(|(h, _)| *h == hwnd.0 as isize).map(|(_, p)| p),
             search: self.cfg.search,
@@ -1040,11 +1046,15 @@ impl Host {
         }
     }
 
-    /// One-shot timer for the next minute; re-armed on every tick.
-    fn arm_clock(&self) {
+    fn needs_second_tick(&self) -> bool {
+        self.whole.general.clock_seconds && (self.cfg.clock || self.launcher_hwnd().is_some())
+    }
+
+    /// One-shot timer for the next second or minute; re-armed on every tick.
+    pub(in crate::taskbar) fn arm_clock(&self) {
         if let Some(b) = self.bars.first() {
             unsafe {
-                SetTimer(Some(b.hwnd), TIMER_CLOCK, clock::delay_now(), None);
+                SetTimer(Some(b.hwnd), TIMER_CLOCK, clock::delay_for_seconds(self.needs_second_tick()), None);
                 SetTimer(Some(b.hwnd), TIMER_LANG_WATCH, LANG_WATCH_MS, None);
             }
         }
@@ -1129,13 +1139,20 @@ impl Host {
     }
 
     fn tick(&mut self) {
-        // Explorer may have taken its strip back without a word.
-        self.keep_space();
-        self.battery = crate::controls::system::battery();
-        self.read_lang();
-        // Signal bars change without a word from Windows.
-        self.net = net::link();
-        self.redraw_all();
+        let second_mode = self.needs_second_tick();
+        let minute_due = !second_mode || self.last_minute_tick.elapsed() >= Duration::from_secs(59);
+        if minute_due {
+            self.last_minute_tick = Instant::now();
+            // Explorer may have taken its strip back without a word.
+            self.keep_space();
+            self.battery = crate::controls::system::battery();
+            self.read_lang();
+            // Signal bars change without a word from Windows.
+            self.net = net::link();
+        }
+        if minute_due || self.cfg.clock {
+            self.redraw_all();
+        }
         if let Some(l) = &mut self.launcher {
             l.tick();
             self.refresh_launcher();

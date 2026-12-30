@@ -153,11 +153,13 @@ pub struct General {
     pub windows_accent: bool,
     /// Whose Alt+Tab shows (`switcher`).
     pub alt_tab: Opens,
+    /// Show seconds on the island, dock and Start clocks.
+    pub clock_seconds: bool,
 }
 
 impl Default for General {
     fn default() -> Self {
-        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false, alt_tab: Opens::Windows }
+        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false, alt_tab: Opens::Windows, clock_seconds: false }
     }
 }
 
@@ -1539,5 +1541,11 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     fn show_on_notification_defaults_off_and_parses() {
         assert!(!parse("").unwrap().taskbar.show_on_notification);
         assert!(parse("[taskbar]\nshow_on_notification = true\n").unwrap().taskbar.show_on_notification);
+    }
+
+    #[test]
+    fn clock_seconds_defaults_off_and_parses() {
+        assert!(!parse("").unwrap().general.clock_seconds);
+        assert!(parse("[general]\nclock_seconds = true\n").unwrap().general.clock_seconds);
     }
 }

@@ -87,6 +87,7 @@ const LEVEL_SIZE: (f32, f32) = (230.0, 38.0);
 const POPUP_SIZE: (f32, f32) = (380.0, 60.0);
 /// The idle island's body, without shoulders.
 const IDLE_WIDTH: f32 = 148.0;
+const IDLE_WIDTH_SECONDS: f32 = 176.0;
 const IDLE_HEIGHT: f32 = 30.0;
 /// What the song's title and artist add to the closed island.
 pub const MUSIC_TITLE_W: f32 = 150.0;
@@ -96,22 +97,23 @@ pub const OPEN_WIDTH_MIN: f32 = 520.0;
 pub const SLIM_H_MIN: f32 = 2.0;
 pub const SLIM_H_MAX: f32 = 12.0;
 
-/// Island size in DIPs for a state.
-pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
+/// Island size in DIPs for a state, widened for seconds when `seconds` is on.
+pub fn island_size_dip_for(cfg: &IslandCfg, size: SizeClass, seconds: bool) -> (f32, f32) {
     match size {
         SizeClass::Slim => (cfg.slim_w, cfg.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX)),
         SizeClass::Idle => {
             let scale = cfg.clock_scale();
             let shoulders = 2.0 * shoulder_dip(cfg, size);
+            let idle_w = if seconds { IDLE_WIDTH_SECONDS } else { IDLE_WIDTH };
             // Made larger than usual in Settings, it grows by as much with
             // only the clock in it as with music (#436).
             let more = ((cfg.collapsed_w - CLOSED_W).max(0.0), (cfg.collapsed_h - CLOSED_H).max(0.0));
             if scale <= 1.0 {
-                ((IDLE_WIDTH + shoulders + more.0).min(cfg.collapsed_w), (IDLE_HEIGHT + more.1).min(cfg.collapsed_h))
+                ((idle_w + shoulders + more.0).min(cfg.collapsed_w), (IDLE_HEIGHT + more.1).min(cfg.collapsed_h))
             } else {
                 // Scaled idle clock (#62) is allowed to grow past the default collapsed size,
                 // while staying within the open island's bounds.
-                let w = (IDLE_WIDTH * scale + shoulders + more.0).min(cfg.expanded_w.max(OPEN_WIDTH_MIN));
+                let w = (idle_w * scale + shoulders + more.0).min(cfg.expanded_w.max(OPEN_WIDTH_MIN));
                 let h = (IDLE_HEIGHT * scale + more.1).min(cfg.expanded_h);
                 (w, h)
             }
@@ -126,9 +128,14 @@ pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     }
 }
 
+/// Island size in DIPs for a state.
+pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
+    island_size_dip_for(cfg, size, false)
+}
+
 /// The island's screen rectangle: horizontally centred on the monitor, at the top.
-pub fn island_rect(monitor: RectI, scale: f32, cfg: &IslandCfg, size: SizeClass) -> RectI {
-    let (w_dip, h_dip) = island_size_dip(cfg, size);
+pub fn island_rect_for(monitor: RectI, scale: f32, cfg: &IslandCfg, size: SizeClass, seconds: bool) -> RectI {
+    let (w_dip, h_dip) = island_size_dip_for(cfg, size, seconds);
     let w = (w_dip * scale).round() as i32;
     let h = (h_dip * scale).round() as i32;
     let top = match (cfg.shape, size) {
@@ -137,6 +144,11 @@ pub fn island_rect(monitor: RectI, scale: f32, cfg: &IslandCfg, size: SizeClass)
     };
     let left = monitor.left + (monitor.width() - w) / 2;
     RectI { left, top, right: left + w, bottom: top + h }
+}
+
+/// The island's screen rectangle: horizontally centred on the monitor, at the top.
+pub fn island_rect(monitor: RectI, scale: f32, cfg: &IslandCfg, size: SizeClass) -> RectI {
+    island_rect_for(monitor, scale, cfg, size, false)
 }
 
 /// Where the island may sit on `screen`: below a bar along the top (Windows'
@@ -407,5 +419,12 @@ mod tests {
     fn the_open_island_is_never_too_narrow_for_its_tabs() {
         let width = |w| island_size_dip(&IslandCfg { expanded_w: w, ..IslandCfg::default() }, SizeClass::Expanded).0;
         assert_eq!((width(440.0), width(560.0), width(800.0)), (OPEN_WIDTH_MIN, 560.0, 800.0));
+    }
+
+    #[test]
+    fn idle_island_widens_for_seconds() {
+        let floating = IslandCfg { shape: Shape::Floating, ..IslandCfg::default() };
+        assert_eq!(island_size_dip_for(&IslandCfg::default(), SizeClass::Idle, true), (200.0, 30.0));
+        assert_eq!(island_size_dip_for(&floating, SizeClass::Idle, true), (176.0, 30.0));
     }
 }

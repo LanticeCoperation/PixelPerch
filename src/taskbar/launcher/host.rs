@@ -147,6 +147,7 @@ impl Host {
                 }
                 self.arrange_launcher(None);
                 self.refresh_hiding();
+                self.arm_clock();
             }
             Err(e) => {
                 self.launcher = Some(l);
@@ -321,6 +322,7 @@ impl Host {
                 let _ = SetForegroundWindow(HWND(h as *mut _));
             }
         }
+        self.arm_clock();
     }
 
     /// Its window is about to go, whatever for (a click on the dock, a menu in

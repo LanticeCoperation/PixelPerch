@@ -30,7 +30,7 @@ use crate::events::{
     AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_FRAME, WM_APP_FRONT, WM_APP_GPU_LOST, WM_APP_PICKER, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
 };
 use crate::ui::painter::mirror_x;
-use crate::layout::{RectF, RectI, SizeClass, corner_radius, frame_rect, island_rect, island_size_dip};
+use crate::layout::{RectF, RectI, SizeClass, corner_radius, frame_rect, island_rect_for, island_size_dip, island_size_dip_for};
 use crate::log;
 use crate::monitors::{self, MonitorInfo};
 
@@ -669,6 +669,7 @@ impl App {
         crate::calendar::feeds::set_notes(cfg.calendar.notes);
         crate::music::session::set_player(&cfg.music.player);
         crate::screentime::watch::set_keep(cfg.screentime.keep.days());
+        crate::taskbar::clock::set_seconds(cfg.general.clock_seconds);
         let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
         config::watch::spawn(config::data_dir(), tx.clone());
         crate::render::lost::tell(hwnd);
@@ -1176,7 +1177,7 @@ impl App {
         let island = &self.cfg.current.island;
         let scale = self.monitor.scale;
         let area = self.island_area();
-        let target = island_rect(area, scale, island, size);
+        let target = island_rect_for(area, scale, island, size, self.cfg.current.general.clock_seconds);
         let (radius, hang, shoulder) = shape_of(island, size, scale);
         let seen = !unseen(size, self.is_live(), island.idle);
         let tsize = Vector2 { x: target.width() as f32, y: target.height() as f32 };
@@ -1317,7 +1318,7 @@ impl App {
     /// Redraws the content surface for the current state.
     fn redraw(&mut self) {
         let theme = self.cfg.current.active_theme().clone();
-        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        let (cw, ch) = island_size_dip_for(&self.cfg.current.island, self.size, self.cfg.current.general.clock_seconds);
         // Draw inside the body: a hanging notch's shoulders take the outer columns.
         let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
         let full = RectF { x: sh, y: 0.0, w: cw - 2.0 * sh, h: ch };
@@ -1438,7 +1439,7 @@ impl App {
         }
         self.bar_shown = thumb;
         let s = self.monitor.scale;
-        let width = island_size_dip(&self.cfg.current.island, self.size).0;
+        let width = island_size_dip_for(&self.cfg.current.island, self.size, self.cfg.current.general.clock_seconds).0;
         let px = thumb.map(|t| if crate::i18n::rtl() { mirror_x(t, width) } else { t }).map(|t| RectF { x: t.x * s, y: t.y * s, w: t.w * s, h: t.h * s });
         let text = self.cfg.current.active_theme().text;
         let col = crate::config::Rgba(text.0, text.1, text.2, 0x8C);
@@ -1517,7 +1518,7 @@ impl App {
         if self.size != SizeClass::Expanded {
             self.hover.set_pointer(None);
         }
-        let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
+        let (cw, ch) = island_size_dip_for(&self.cfg.current.island, self.size, self.cfg.current.general.clock_seconds);
         self.hover.set_area(RectF { x: 0.0, y: 0.0, w: cw, h: ch });
         if !self.hover.sync(&self.hits) {
             return;
@@ -1578,7 +1579,7 @@ impl App {
         let show = matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && allows_island_action(self.paused, self.presence);
         let place = match (show, live) {
             (true, Some(l)) => {
-                let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
+                let (w, h) = island_size_dip_for(&self.cfg.current.island, self.size, self.cfg.current.general.clock_seconds);
                 let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
                 let s = self.monitor.scale;
                 let x = w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W;
@@ -2076,6 +2077,7 @@ impl App {
         crate::calendar::feeds::set_notes(self.cfg.current.calendar.notes);
         crate::music::session::set_player(&self.cfg.current.music.player);
         crate::screentime::watch::set_keep(self.cfg.current.screentime.keep.days());
+        crate::taskbar::clock::set_seconds(self.cfg.current.general.clock_seconds);
         self.tray.set_visible(tray_visible(&self.cfg.current));
         let cfg = &self.cfg.current;
         taskbar::sync(cfg, &self.dev, &self.tx);

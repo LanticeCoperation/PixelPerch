@@ -845,3 +845,5 @@ Pin lyrics over maximised windows	Épingler les paroles au-dessus des fenêtres 
 Keep closed-island lyrics visible instead of shrinking to a thin line	L’îlot fermé continue d’afficher les paroles au lieu de se réduire à une ligne fine
 Stay visible on notifications	Rester visible lors des notifications
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Avec le masquage automatique activé : garde le dock visible tant qu'une application a une notification non lue ou clignote
+Show seconds on the clock	Afficher les secondes sur l'horloge
+Updates every second on the island, dock and Start	Se met à jour chaque seconde sur l'îlot, le dock et Démarrer

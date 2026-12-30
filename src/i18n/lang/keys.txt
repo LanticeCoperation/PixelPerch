@@ -564,6 +564,7 @@ Show in folder
 Show it
 Show notch
 Show notifications
+Show seconds on the clock
 Show the current line on the closed island while playing
 Show tray icon
 Showers
@@ -714,6 +715,7 @@ Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
+Updates every second on the island, dock and Start
 Use PixelPerch's taskbar
 VPN
 Version {}

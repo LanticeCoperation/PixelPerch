@@ -201,6 +201,7 @@ impl Sound {
 pub struct BarScene {
     /// (time, date), when the dock has a clock.
     pub clock: Option<(String, String)>,
+    pub clock_seconds: bool,
     pub accent: Rgba,
     pub hover: Option<BarHit>,
     /// With the button for Windows' search.
@@ -745,6 +746,7 @@ impl Bar {
             quick: scene.quick,
             battery: scene.battery.is_some(),
             clock: scene.clock.is_some(),
+            clock_seconds: scene.clock_seconds,
             desktop: scene.desktop,
             status_order: self.status_order,
             compact_status_icons: self.compact_status_icons,
@@ -1262,8 +1264,13 @@ fn net_speed(p: &mut Painter, cell: RectF, icon: Option<(char, Rgba)>, rates: (f
 }
 
 fn clock(p: &mut Painter, cell: RectF, theme: &Theme, (time, date): &(String, String), zoom: f32) {
-    let st = TextStyle { size: TEXT_SIZE * zoom, color: theme.text, align: Align::Center, ..TextStyle::default() };
-    let sub = TextStyle { color: theme.subtext, ..st.clone() };
+    let mut st = TextStyle { size: TEXT_SIZE * zoom, color: theme.text, align: Align::Center, ..TextStyle::default() };
+    let avail = (cell.w - 4.0).max(1.0);
+    let tw = p.text_width(time, &st);
+    if tw > avail {
+        st.size = (st.size * (avail / tw)).max(8.0 * zoom);
+    }
+    let sub = TextStyle { size: TEXT_SIZE * zoom, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
     let mid = cell.y + cell.h / 2.0;
     let line = LINE_H * zoom;
     p.text(time, RectF { y: mid - line, h: line, ..cell }, &st);
@@ -1421,6 +1428,7 @@ mod tests {
     fn sample_scene() -> BarScene {
         BarScene {
             clock: Some(("16:00".into(), "17/12/2026".into())),
+            clock_seconds: false,
             accent: Theme::default().accent, hover: None, search: true, start: true, start_logo: StartLogo::Accent,
             mic: Some(Mic { muted: false, in_use: false }),
             lang: Some(super::super::lang::LangLabel { lang: "ZHO".into(), region: "CN".into() }),
@@ -1667,6 +1675,7 @@ mod tests {
             let theme = Theme::default();
             let scene = BarScene {
                 clock: Some(if compare.is_some() { ("14:48".into(), "26 Dec".into()) } else { super::super::clock::clock_text() }),
+                clock_seconds: false,
                 accent: theme.accent,
                 hover: None,
                 search: true,

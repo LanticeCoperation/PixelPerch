@@ -1,5 +1,7 @@
 //! The bar clock: its text and when to redraw it next.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use windows::Win32::Foundation::SYSTEMTIME;
 use windows::Win32::Globalization::{DATE_LONGDATE, DATE_SHORTDATE, ENUM_DATE_FORMATS_FLAGS, GetDateFormatEx, GetTimeFormatEx, GetUserDefaultLocaleName, TIME_FORMAT_FLAGS, TIME_NOSECONDS, TIME_NOTIMEMARKER};
 use windows::Win32::System::SystemInformation::GetLocalTime;
@@ -8,6 +10,17 @@ use windows::core::{PCWSTR, w};
 use crate::config::ClockDate;
 
 const MINUTE_MS: u32 = 60_000;
+const SECOND_MS: u32 = 1_000;
+
+static SHOW_SECONDS: AtomicBool = AtomicBool::new(false);
+
+pub fn set_seconds(on: bool) {
+    SHOW_SECONDS.store(on, Ordering::Relaxed);
+}
+
+pub fn seconds() -> bool {
+    SHOW_SECONDS.load(Ordering::Relaxed)
+}
 
 /// Milliseconds from `sec:ms` past the minute to the next minute (1..=60000).
 pub fn ms_to_next_minute(sec: u16, ms: u16) -> u32 {
@@ -15,21 +28,46 @@ pub fn ms_to_next_minute(sec: u16, ms: u16) -> u32 {
     MINUTE_MS - into
 }
 
+/// Milliseconds from `ms` past the second to the next second (1..=1000).
+pub fn ms_to_next_second(ms: u16) -> u32 {
+    SECOND_MS - u32::from(ms.min(999))
+}
+
+/// Milliseconds until the clock next changes at `sec:ms`.
+pub fn delay_for(sec: u16, ms: u16, seconds: bool) -> u32 {
+    if seconds { ms_to_next_second(ms) } else { ms_to_next_minute(sec, ms) }
+}
+
+/// Milliseconds until the clock next changes, with or without seconds.
+pub fn delay_for_seconds(seconds: bool) -> u32 {
+    let t = unsafe { GetLocalTime() };
+    delay_for(t.wSecond, t.wMilliseconds, seconds)
+}
+
 /// Milliseconds until the clock next changes.
 pub fn delay_now() -> u32 {
-    let t = unsafe { GetLocalTime() };
-    ms_to_next_minute(t.wSecond, t.wMilliseconds)
+    delay_for_seconds(seconds())
+}
+
+/// Windows time formatting flags for the chosen seconds and short options.
+pub fn time_flags(seconds: bool, short: bool) -> TIME_FORMAT_FLAGS {
+    match (seconds, short) {
+        (false, false) => TIME_NOSECONDS,
+        (false, true) => TIME_NOSECONDS | TIME_NOTIMEMARKER,
+        (true, false) => TIME_FORMAT_FLAGS(0),
+        (true, true) => TIME_NOTIMEMARKER,
+    }
 }
 
 /// (time, date) in the user's own formats, e.g. ("8:45 PM", "12/6/2026").
 pub fn clock_text() -> (String, String) {
-    (time_text(TIME_NOSECONDS), date_text())
+    (time_text(time_flags(seconds(), false)), date_text())
 }
 
 /// The narrow bar's clock, as Windows shows it there: ("8:45", "12/6").
 pub fn clock_text_short() -> (String, String) {
     let year = unsafe { GetLocalTime() }.wYear;
-    (time_text(TIME_NOSECONDS | TIME_NOTIMEMARKER), strip_year(&date_text(), year))
+    (time_text(time_flags(seconds(), true)), strip_year(&date_text(), year))
 }
 
 /// A time of day (minutes from midnight) in the user's format.
@@ -127,6 +165,21 @@ mod tests {
         assert_eq!(ms_to_next_minute(15, 250), 44_750);
         assert_eq!(ms_to_next_minute(59, 999), 1);
         assert_eq!(ms_to_next_minute(0, 0), 60_000);
+    }
+
+    #[test]
+    fn next_second_delay_and_time_flags_follow_the_seconds_switch() {
+        assert_eq!(ms_to_next_second(250), 750);
+        assert_eq!(ms_to_next_second(999), 1);
+        assert_eq!(ms_to_next_second(0), 1_000);
+        assert_eq!(delay_for(15, 250, true), 750);
+        assert_eq!(delay_for(15, 250, false), 44_750);
+        assert_eq!(time_flags(false, false), TIME_NOSECONDS);
+        assert_eq!(time_flags(false, true), TIME_NOSECONDS | TIME_NOTIMEMARKER);
+        assert_eq!(time_flags(true, false), TIME_FORMAT_FLAGS(0));
+        assert_eq!(time_flags(true, true), TIME_NOTIMEMARKER);
+        let with_sec = time_text(time_flags(true, false));
+        assert!(with_sec.matches(':').count() >= 2, "{with_sec}");
     }
 
     #[test]

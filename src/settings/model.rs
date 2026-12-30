@@ -236,6 +236,11 @@ pub fn pages() -> Vec<Page> {
                     },
                 ),
                 row(
+                    k!("Show seconds on the clock"),
+                    k!("Updates every second on the island, dock and Start"),
+                    toggle("general", "clock_seconds", |c| c.general.clock_seconds),
+                ),
+                row(
                     k!("Thin line while music plays"),
                     k!("The closed island stays a thin line; hover it to see the music"),
                     toggle("island", "music_line", |c| c.island.music_line),
@@ -829,7 +834,7 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..4, 4..10, 10..14, 14..15]);
+        assert_eq!(cards_of("General"), [0..3, 3..4, 4..10, 10..15, 15..16]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..10, 10..13]);
         let behaviour = cards_of("Behaviour");

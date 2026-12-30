@@ -26,6 +26,7 @@ const COMPACT_BATTERY_LEN: f32 = 58.0;
 const COMPACT_BATTERY_LEN_V: f32 = 36.0;
 /// Time over date (the short two-line clock on a vertical dock).
 pub const CLOCK_LEN: f32 = 74.0;
+pub const CLOCK_LEN_SEC: f32 = 88.0;
 pub const CLOCK_LEN_V: f32 = 40.0;
 /// The keyboard language: three letters over two (one line down a side).
 pub const LANG_LEN: f32 = 48.0;
@@ -96,6 +97,7 @@ pub struct Contents {
     pub quick: bool,
     pub battery: bool,
     pub clock: bool,
+    pub clock_seconds: bool,
     pub desktop: bool,
     pub status_order: [StatusItem; 8],
     pub compact_status_icons: bool,
@@ -105,7 +107,7 @@ impl Contents {
     const EMPTY: Self = Self {
         no_start: false, search: false, tasks: 0, bin: false, tray: 0, chevron: false,
         mic: false, lang: false, net: false, net_speed: false, sound: false,
-        quick: false, battery: false, clock: false, desktop: false,
+        quick: false, battery: false, clock: false, clock_seconds: false, desktop: false,
         status_order: DEFAULT_STATUS_ORDER,
         compact_status_icons: false,
     };
@@ -120,7 +122,7 @@ impl Default for Contents {
 /// Lays out a dock `thick` DIPs thick that may be at most `max_len` long,
 /// with Start's and the apps' buttons `button` long.
 pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents, button: f32) -> DockParts {
-    let Contents { no_start, search, tasks, bin, tray, chevron, mic, lang, net, net_speed, sound, quick, battery, clock, desktop, status_order, compact_status_icons } = contents;
+    let Contents { no_start, search, tasks, bin, tray, chevron, mic, lang, net, net_speed, sound, quick, battery, clock, clock_seconds, desktop, status_order, compact_status_icons } = contents;
     // The status area grows with the apps' icons, so the tray and the rest
     // stay in the same proportion to them.
     let k = button / BUTTON_W;
@@ -135,7 +137,7 @@ pub fn layout_dock(thick: f32, max_len: f32, vertical: bool, contents: Contents,
         (false, true) => BATTERY_LEN_V,
         (false, false) => BATTERY_LEN,
     };
-    let clock_len = if vertical { CLOCK_LEN_V } else { CLOCK_LEN };
+    let clock_len = if vertical { CLOCK_LEN_V } else if clock_seconds { CLOCK_LEN_SEC } else { CLOCK_LEN };
     let (battery_len, clock_len) = (battery_len * k, clock_len * k);
     let battery_len = if battery { battery_len } else { 0.0 };
     let clock_len = if clock { clock_len } else { 0.0 };
@@ -707,5 +709,12 @@ mod tests {
     #[test]
     fn zero_tasks_still_place_the_start_button() {
         assert_eq!(layout_dock(48.0, 1536.0, false, ENDS, BUTTON_W).start.w, 36.0);
+    }
+
+    #[test]
+    fn clock_seconds_widens_only_the_horizontal_clock() {
+        let with_sec = Contents { clock: true, clock_seconds: true, ..Contents::default() };
+        assert_eq!(layout_dock(48.0, 1536.0, false, with_sec, BUTTON_W).clock.map(|c| c.w), Some(CLOCK_LEN_SEC));
+        assert_eq!(layout_dock(48.0, 900.0, true, with_sec, BUTTON_W).clock.map(|c| c.h), Some(CLOCK_LEN_V));
     }
 }
