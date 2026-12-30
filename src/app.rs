@@ -195,6 +195,9 @@ pub struct App {
     area: RectI,
     /// The strip Windows keeps free for the island, when it does (#28).
     reserved: Option<RectI>,
+    /// Windows' taskbar that keeps it: a new one, after Explorer restarted,
+    /// knows nothing of it.
+    reserved_by: Option<isize>,
     paused: bool,
     polling: bool,
     tracking_leave: bool,
@@ -700,6 +703,7 @@ impl App {
             shrinking: false,
             area: RectI::default(),
             reserved: None,
+            reserved_by: None,
             paused: false,
             polling: false,
             tracking_leave: false,
@@ -1222,9 +1226,26 @@ impl App {
     fn keep_room(&mut self) {
         let island = &self.cfg.current.island;
         let want = island.reserve.then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
-        self.reserved = taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, want);
+        if taskbar::appbar::step(self.reserved, want) == taskbar::appbar::Step::Nothing {
+            return;
+        }
+        // Past the dock's own tray window: asked there, Windows keeps no room.
+        let ask = || taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, want);
+        self.reserved = taskbar::tray::host::step_aside(ask);
+        self.reserved_by = self.reserved.and_then(|_| windows_taskbar());
         if want.is_some() && self.reserved.is_none() {
             log::debug("island: Windows wouldn't keep room for it");
+        }
+    }
+
+    /// Explorer restarted: its new taskbar is asked again. The message comes
+    /// at each start of the dock too, and then nothing needs to move.
+    fn keep_room_again(&mut self) {
+        if self.reserved.is_some() && self.reserved_by != windows_taskbar() {
+            let hwnd = self.hwnd();
+            taskbar::tray::host::step_aside(|| taskbar::appbar::remove(hwnd));
+            self.reserved = None;
+            self.keep_room();
         }
     }
 
@@ -3077,11 +3098,17 @@ impl App {
             m if m == self.taskbar_created && m != 0 => {
                 self.tray.readd();
                 popup::osd::watch();
+                self.keep_room_again();
                 Some(LRESULT(0))
             }
             _ => None,
         }
     }
+}
+
+/// Windows' own taskbar, to know a new one by.
+fn windows_taskbar() -> Option<isize> {
+    taskbar::explorer::explorer_main_tray().map(|h| h.0 as isize)
 }
 
 impl Drop for App {

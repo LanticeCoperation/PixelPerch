@@ -6,7 +6,7 @@
 //! busy Explorer never holds up the bar.
 
 use std::cell::RefCell;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::thread::JoinHandle;
 use std::time::Duration;
@@ -119,7 +119,10 @@ impl TrayHost {
             .spawn(move || run(theirs, ready_tx))
             .map_err(|e| format!("tray thread: {e}"))?;
         match ready_rx.recv() {
-            Ok(Ok(hwnd)) => Ok(TrayHost { hwnd, shared, thread: Some(thread) }),
+            Ok(Ok(hwnd)) => {
+                OURS.store(hwnd, Ordering::SeqCst);
+                Ok(TrayHost { hwnd, shared, thread: Some(thread) })
+            }
             Ok(Err(e)) => {
                 let _ = thread.join();
                 Err(e)
@@ -205,17 +208,9 @@ impl TrayHost {
         come_first(self.hwnd())
     }
 
-    /// Runs `ask` with ours behind Windows' own taskbar, which is then the one
-    /// that is asked. A dock's strip has to go there directly: to a window of
-    /// the same program Windows sends the question without the place, and its
-    /// taskbar then says yes and keeps no room (#410).
+    /// `step_aside`, for whoever has the host at hand.
     pub fn aside<R>(&self, ask: impl FnOnce() -> R) -> R {
-        unsafe {
-            let _ = SetWindowPos(self.hwnd(), Some(HWND_BOTTOM), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        }
-        let answer = ask();
-        self.ensure_first();
-        answer
+        step_aside(ask)
     }
 
     /// Drops the icons of a window that is gone; whether there were any.
@@ -244,6 +239,8 @@ fn sweep_dead(shared: &Shared) {
 impl Drop for TrayHost {
     fn drop(&mut self) {
         self.shared.stopping.store(true, Ordering::SeqCst);
+        // Unless a newer one has taken over already.
+        let _ = OURS.compare_exchange(self.hwnd, 0, Ordering::SeqCst, Ordering::SeqCst);
         unsafe {
             let _ = PostMessageW(Some(self.hwnd()), WM_CLOSE, WPARAM(0), LPARAM(0));
         }
@@ -251,6 +248,29 @@ impl Drop for TrayHost {
             crate::window::keyhook::finish(t);
         }
     }
+}
+
+/// Our `Shell_TrayWnd` while there is one, else 0. The island needs it too,
+/// at moments when the dock's host is busy and can't be asked.
+static OURS: AtomicIsize = AtomicIsize::new(0);
+
+/// Runs `ask` with ours (if there is one) behind Windows' own taskbar, which
+/// is then the one that is asked. A strip to keep free has to go there
+/// directly: to a window of the same program Windows sends the question
+/// without the place, and its taskbar then says yes and keeps no room (#410).
+pub fn step_aside<R>(ask: impl FnOnce() -> R) -> R {
+    let ours = OURS.load(Ordering::SeqCst);
+    if ours == 0 {
+        return ask();
+    }
+    let hwnd = HWND(ours as *mut _);
+    unsafe {
+        let _ = SetWindowPos(hwnd, Some(HWND_BOTTOM), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
+    let answer = ask();
+    link_band(hwnd);
+    come_first(hwnd);
+    answer
 }
 
 /// A lock that survives a panic elsewhere (the data stays usable).
@@ -661,5 +681,41 @@ mod tests {
         let got = unsafe { Shell_NotifyIconGetRect(&nii) };
         host.stop();
         assert_eq!(got.ok(), Some(RECT { left: 11, top: 22, right: 43, bottom: 54 }));
+    }
+
+    /// Live check (run with --ignored): with our tray window there, Windows
+    /// keeps the island's strip free only when ours steps aside, and frees
+    /// it again. The top of the main screen moves for about a second.
+    #[test]
+    #[ignore]
+    fn live_windows_keeps_the_islands_strip_free() {
+        use crate::taskbar::{appbar, geometry::Side};
+        let island = unsafe {
+            CreateWindowExW(WS_EX_TOOLWINDOW, w!("Static"), w!(""), WS_POPUP, 0, 0, 0, 0, None, None, None, None).expect("window")
+        };
+        let screen = crate::monitors::enumerate().into_iter().map(|m| m.rect).find(|r| (r.left, r.top) == (0, 0)).expect("main screen");
+        let top = || {
+            std::thread::sleep(Duration::from_millis(400));
+            crate::monitors::work_area(screen).expect("work area").top
+        };
+        let strip = RectI { bottom: 60, ..screen };
+        let (tx, _rx) = EventSender::new(HWND::default());
+        let host = TrayHost::start(tx).expect("tray host");
+        host.ensure_first();
+        let before = top();
+        let held = appbar::apply(island, Side::Top, None, Some(strip));
+        let direct = top();
+        appbar::remove(island);
+        let between = top();
+        let held_aside = step_aside(|| appbar::apply(island, Side::Top, None, Some(strip)));
+        let aside = top();
+        step_aside(|| appbar::remove(island));
+        let after = top();
+        host.stop();
+        unsafe {
+            let _ = DestroyWindow(island);
+        }
+        println!("top: {before} before, {direct} asked directly ({held:?}), {between} removed, {aside} asked aside ({held_aside:?}), {after} after");
+        assert_eq!((before, aside, after), (0, 60, 0));
     }
 }

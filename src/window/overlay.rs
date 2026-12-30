@@ -97,7 +97,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
 
         if msg == WM_DESTROY {
             // Gives back any room Windows kept for the island (#28).
-            crate::taskbar::appbar::remove(hwnd);
+            crate::taskbar::tray::host::step_aside(|| crate::taskbar::appbar::remove(hwnd));
             if !app.is_null() {
                 SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
                 drop(Box::from_raw(app));

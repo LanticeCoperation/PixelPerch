@@ -853,11 +853,15 @@ New in 1.4.1 (2026-12-27):
   so the tab isn't drawn again while it slides. A redraw meanwhile leaves it
   alone (`tab_dot_at`). In Hebrew it is mirrored within the whole island's width,
   the notch's shoulders included.
-- **Room for a dock that stays** (`keep_space`, `TrayHost::aside`, #410): while our
+- **Room for a dock that stays, and for the island** (`keep_space`, `keep_room` in
+  `app.rs`, `step_aside` in `tray/host.rs`, #410, #28): while our
   own `Shell_TrayWnd` comes first, `SHAppBarMessage` from this program goes to a
   window of this program. Windows then sends the strip without its place, and
   Explorer says yes but keeps no room. So ours steps behind Explorer's for the
   question. It worked at the start only because the tray window came later.
+  Whoever asks for a strip does it through `step_aside`; the island
+  didn't at first, and got no room while the dock was on. After Explorer has
+  restarted both ask its new taskbar again (`keep_room_again` for the island).
 - **A minimised fullscreen game** (`comes_back_fullscreen` in `winwatch.rs`, #405)
   is brought back with `SwitchToThisWindow`, as Alt+Tab does: in front first,
   then it opens itself. Not proven to be the reporter's cause (two screens).
