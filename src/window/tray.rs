@@ -39,7 +39,7 @@ const SEPARATOR: u32 = 0;
 /// separator. "Show Windows taskbar" appears only while our bar replaces it,
 /// "Install update" only when there is one.
 pub fn menu_items(paused: bool, taskbar: bool, update: bool) -> Vec<(u32, &'static str)> {
-    let mut items = if update { vec![(ID_UPDATE, tr("Install update")), (SEPARATOR, "")] } else { Vec::new() };
+    let mut items = if update { vec![(ID_UPDATE, tr("View upstream update")), (SEPARATOR, "")] } else { Vec::new() };
     items.extend([(ID_SETTINGS, tr("Settings")), (ID_PAUSE, if paused { tr("Show notch") } else { tr("Pause notch") })]);
     if taskbar {
         items.push((ID_SHOW_TASKBAR, tr("Show Windows taskbar")));
@@ -210,7 +210,7 @@ mod tests {
         assert!(menu_items(false, true, false).iter().any(|(_, s)| *s == "Show Windows taskbar"));
         assert!(!menu_items(false, false, false).iter().any(|(_, s)| *s == "Show Windows taskbar"));
         assert!(menu_items(true, false, false).iter().any(|(_, s)| *s == "Show notch"));
-        let has = |update| menu_items(false, false, update).iter().any(|(_, s)| *s == "Install update");
+        let has = |update| menu_items(false, false, update).iter().any(|(_, s)| *s == "View upstream update");
         assert!(has(true) && !has(false));
     }
 }

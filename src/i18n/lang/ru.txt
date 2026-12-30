@@ -218,8 +218,6 @@ Images	Изображения
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	В проводнике и на рабочем столе; стрелки — дальше, Пробел или Esc — закрыть
 In {} days	Через {} дн.
 Install	Установить
-Install and restart	Установить и перезапустить
-Install update	Установить обновление
 Installed apps	Установленные приложения
 Installing. Windows asks for your permission for notifications…	Установка. Windows запросит разрешение на уведомления…
 Installing…	Установка…
@@ -355,7 +353,6 @@ Office couldn't be started	Не удалось запустить Office
 Office couldn't convert that file	Office не удалось преобразовать этот файл
 Office took too long	Office слишком долго не отвечал
 On	Вкл.
-On GitHub, every hour; they are installed when you say so	На GitHub, каждый час; устанавливаются по вашей команде
 On the island, 10 minutes before each one starts	На острове, за 10 минут до начала каждого
 On the left, under “Settings for my calendars”, pick a calendar.	Слева в разделе «Настройки моих календарей» выберите календарь.
 One moment	Минутку
@@ -551,7 +548,6 @@ The notch already shows the time when nothing is playing	Вырез и так п
 The picture service didn't answer	Сервис изображений не ответил
 The shelf is full	Полка заполнена
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
-The update is being fetched again	Обновление загружается повторно
 The weather service didn't answer	Сервис погоды не ответил
 The window couldn't be opened.	Не удалось открыть окно.
 Theme	Тема
@@ -561,7 +557,6 @@ Themes without an accent of their own use it, and follow when it changes	Тем�
 Then go to another folder or app and drag them out again	Затем перейдите в другую папку или приложение и перетащите их туда
 There is no room for the pictures	Недостаточно места для изображений
 There is no room to work in	Не удалось создать временную папку
-There is no update	Обновлений нет
 There is no wallpaper of your own to go back to	Нет ваших собственных обоев, чтобы вернуться к ним
 These never pop up	Уведомления этих приложений не всплывают на острове
 Thin line	Тонкая линия
@@ -604,7 +599,6 @@ Until {}	До {}
 Untitled window	Окно без названия
 Up to 8 calendars can be followed.	Можно подписаться не более чем на 8 календарей.
 Update	Обновить
-Update ready	Обновление готово
 Updated	Обновлено
 Updates	Обновления
 Updates come from the Microsoft Store	Обновления приходят из Microsoft Store
@@ -688,7 +682,6 @@ under 1 min	менее 1 мин
 {} h	{} ч
 {} h {} min	{} ч {} мин
 {} is out of range	{} вне зоны доступа
-{} is ready	Версия {} готова
 {} is taken by another app. Pick other keys in Settings.	Сочетание {} занято другим приложением. Выберите другие клавиши в Параметрах.
 {} min	{} мин
 {} more, scroll here	Еще {}, прокрутите
@@ -700,7 +693,6 @@ under 1 min	менее 1 мин
 {} videos	Видео: {}
 {} — {} windows	{} — окон: {}
 {}, feels like {}	{}, ощущается как {}
-{}: open the island and click Update	{}: откройте остров и нажмите «Обновить»
 {}d	{} дн.
 {}h	{} ч
 {}m	{} мин
@@ -847,3 +839,9 @@ Stay visible on notifications	Оставлять видимой при увед�
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	При включённом автоскрытии: держать панель открытой, пока у приложения есть непрочитанное уведомление или оно мигает
 Show seconds on the clock	Показывать секунды на часах
 Updates every second on the island, dock and Start	Обновляется каждую секунду на островке, в доке и в «Пуске»
+Checks upstream on GitHub every hour and notifies you only	Проверяет апстрим на GitHub каждый час и только уведомляет
+Upstream update	Обновление апстрима
+{} is out on GitHub — merge and rebuild when ready	{} вышла на GitHub — объедините и пересоберите, когда будет удобно
+{} is out upstream	{} вышла в апстриме
+Open release page	Открыть страницу релиза
+View upstream update	Посмотреть обновление апстрима

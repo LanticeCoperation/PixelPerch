@@ -218,8 +218,6 @@ Images	이미지
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	파일 탐색기와 바탕 화면에서 사용, 화살표 키로 이동, Space 또는 Esc로 닫기
 In {} days	{}일 후
 Install	설치
-Install and restart	설치 후 다시 시작
-Install update	업데이트 설치
 Installed apps	설치된 앱
 Installing. Windows asks for your permission for notifications…	설치 중입니다. Windows에서 알림 권한을 요청합니다…
 Installing…	설치 중…
@@ -355,7 +353,6 @@ Office couldn't be started	Office를 시작할 수 없습니다
 Office couldn't convert that file	Office에서 이 파일을 변환할 수 없습니다
 Office took too long	Office가 너무 오래 걸렸습니다
 On	켬
-On GitHub, every hour; they are installed when you say so	GitHub에서 1시간마다 확인하며, 원할 때 설치됩니다
 On the island, 10 minutes before each one starts	각 일정 시작 10분 전에 아일랜드에 표시
 On the left, under “Settings for my calendars”, pick a calendar.	왼쪽의 “내 캘린더의 설정”에서 캘린더를 선택하세요.
 One moment	잠시만 기다려 주세요
@@ -551,7 +548,6 @@ The notch already shows the time when nothing is playing	재생 중인 항목이
 The picture service didn't answer	사진 서비스가 응답하지 않습니다
 The shelf is full	선반이 가득 찼습니다
 The update couldn't be put in place. Nothing has changed.	업데이트를 적용할 수 없습니다. 변경된 내용은 없습니다.
-The update is being fetched again	업데이트를 다시 받는 중입니다
 The weather service didn't answer	날씨 서비스가 응답하지 않습니다
 The window couldn't be opened.	창을 열 수 없습니다.
 Theme	테마
@@ -561,7 +557,6 @@ Themes without an accent of their own use it, and follow when it changes	자체 
 Then go to another folder or app and drag them out again	그런 다음 다른 폴더나 앱으로 가서 다시 끌어 놓으세요
 There is no room for the pictures	사진을 저장할 공간이 없습니다
 There is no room to work in	임시 폴더를 만들 수 없습니다
-There is no update	업데이트가 없습니다
 There is no wallpaper of your own to go back to	되돌릴 기존 배경 화면이 없습니다
 These never pop up	이 앱의 알림은 아일랜드에 팝업으로 표시되지 않습니다
 Thin line	얇은 선
@@ -604,7 +599,6 @@ Until {}	{}까지
 Untitled window	제목 없는 창
 Up to 8 calendars can be followed.	캘린더는 최대 8개까지 추가할 수 있습니다.
 Update	업데이트
-Update ready	업데이트 준비됨
 Updated	업데이트됨
 Updates	업데이트
 Updates come from the Microsoft Store	업데이트는 Microsoft Store에서 제공됩니다
@@ -688,7 +682,6 @@ under 1 min	1분 미만
 {} h	{}시간
 {} h {} min	{}시간 {}분
 {} is out of range	{}이(가) 범위를 벗어났습니다
-{} is ready	{} 준비됨
 {} is taken by another app. Pick other keys in Settings.	{}은(는) 다른 앱에서 사용 중입니다. 설정에서 다른 키를 선택하세요.
 {} min	{}분
 {} more, scroll here	{}개 더 있음, 여기서 스크롤
@@ -700,7 +693,6 @@ under 1 min	1분 미만
 {} videos	동영상 {}개
 {} — {} windows	{} — 창 {}개
 {}, feels like {}	{}, 체감 {}
-{}: open the island and click Update	{}: 아일랜드를 열고 업데이트를 클릭하세요
 {}d	{}일
 {}h	{}시간
 {}m	{}분
@@ -847,3 +839,9 @@ Stay visible on notifications	알림 시 계속 표시
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	자동 숨기기가 켜져 있을 때 읽지 않은 알림이 있거나 깜박이는 앱이 있으면 독을 계속 표시합니다
 Show seconds on the clock	시계에 초 표시
 Updates every second on the island, dock and Start	아일랜드, 독, 시작 메뉴에서 매초 업데이트합니다
+Checks upstream on GitHub every hour and notifies you only	매시간 GitHub 업스트림을 확인하고 알림만 표시합니다
+Upstream update	업스트림 업데이트
+{} is out on GitHub — merge and rebuild when ready	{} 버전이 GitHub에 출시되었습니다 — 준비되면 병합 후 다시 빌드하세요
+{} is out upstream	업스트림에 {} 버전이 출시되었습니다
+Open release page	릴리스 페이지 열기
+View upstream update	업스트림 업데이트 보기

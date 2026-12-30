@@ -132,7 +132,7 @@ enum DockLine {
 impl DockLine {
     fn label(self) -> &'static str {
         match self {
-            DockLine::Update => k!("Install update"),
+            DockLine::Update => k!("View upstream update"),
             DockLine::TaskManager => k!("Task Manager"),
             DockLine::Settings => k!("Settings"),
             DockLine::Pause(paused) => if paused { k!("Show notch") } else { k!("Pause notch") },

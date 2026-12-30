@@ -226,8 +226,6 @@ Images	Resimler
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Dosya Gezgini'nde ve masaüstünde; ok tuşlarıyla ilerlenir, Space veya Esc kapatır
 In {} days	{} gün sonra
 Install	Yükle
-Install and restart	Yükle ve yeniden başlat
-Install update	Güncellemeyi yükle
 Installed apps	Yüklü uygulamalar
 Installing. Windows asks for your permission for notifications…	Yükleniyor. Windows bildirimler için izninizi istiyor…
 Installing…	Yükleniyor…
@@ -373,7 +371,6 @@ Office couldn't be started	Office başlatılamadı
 Office couldn't convert that file	Office bu dosyayı dönüştüremedi
 Office took too long	Office çok uzun sürdü
 On	Açık
-On GitHub, every hour; they are installed when you say so	GitHub her saat kontrol edilir. Güncellemeler onayınızla yüklenir
 On the island, 10 minutes before each one starts	Adada, her biri başlamadan 10 dakika önce
 On the left, under “Settings for my calendars”, pick a calendar.	Solda, “Takvimlerimin ayarları” altında bir takvim seçin.
 One moment	Bir saniye
@@ -545,7 +542,6 @@ The notch already shows the time when nothing is playing	Hiçbir şey çalmıyor
 The picture service didn't answer	Resim hizmeti yanıt vermedi
 The shelf is full	Raf dolu
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
-The update is being fetched again	Güncelleme yeniden indiriliyor
 The weather service didn't answer	Hava durumu hizmeti yanıt vermedi
 The window couldn't be opened.	Pencere açılamadı.
 Theme	Tema
@@ -554,7 +550,6 @@ Themes	Temalar
 Then go to another folder or app and drag them out again	Sonra başka bir klasöre veya uygulamaya gidip yeniden dışarı sürükleyin
 There is no room for the pictures	Resimler için yer yok
 There is no room to work in	Geçici çalışma klasörü oluşturulamadı
-There is no update	Güncelleme yok
 There is no wallpaper of your own to go back to	Geri dönülecek kendi duvar kağıdınız yok
 These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
 Thin line	İnce çizgi
@@ -598,7 +593,6 @@ Until {}	{} saatine kadar
 Untitled window	Adsız pencere
 Up to 8 calendars can be followed.	En fazla 8 takvim izlenebilir.
 Update	Güncelle
-Update ready	Güncelleme hazır
 Updated	Güncellendi
 Updates	Güncellemeler
 Updates come from the Microsoft Store	Güncellemeler Microsoft Store'dan gelir
@@ -697,7 +691,6 @@ under 1 min	1 dk'dan az
 {} h	{} sa
 {} h {} min	{} sa {} dk
 {} is out of range	{} kapsama alanı dışında
-{} is ready	{} hazır
 {} is taken by another app. Pick other keys in Settings.	{} başka bir uygulama tarafından kullanılıyor. Ayarlar'dan başka tuşlar seçin.
 {} min	{} dk
 {} more, scroll here	{} tane daha, buradan kaydırın
@@ -709,7 +702,6 @@ under 1 min	1 dk'dan az
 {} videos	{} video
 {} — {} windows	{} — {} pencere
 {}, feels like {}	{}, hissedilen {}
-{}: open the island and click Update	{}: adayı açıp Güncelle'ye tıklayın
 {}d	{} g
 {}h	{} sa
 {}m	{} dk
@@ -847,3 +839,9 @@ Stay visible on notifications	Bildirimlerde görünür kal
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Otomatik gizleme açıkken: bir uygulamanın okunmamış bildirimi varken veya yanıp sönerken görev çubuğunu görünür tutar
 Show seconds on the clock	Saatte saniyeyi göster
 Updates every second on the island, dock and Start	Ada, dock ve Başlat menüsünde her saniye güncellenir
+Checks upstream on GitHub every hour and notifies you only	Saat başı GitHub üst akışını kontrol eder ve yalnızca bildirir
+Upstream update	Üst akış güncellemesi
+{} is out on GitHub — merge and rebuild when ready	{} GitHub'da yayınlandı — hazır olduğunuzda birleştirip yeniden derleyin
+{} is out upstream	{} üst akışta yayınlandı
+Open release page	Sürüm sayfasını aç
+View upstream update	Üst akış güncellemesini gör

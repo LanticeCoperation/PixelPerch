@@ -2360,12 +2360,9 @@ impl App {
         self.restart();
     }
 
-    /// The setup takes over, and starts the new version.
+    /// Opens the upstream release page so this fork is merged and rebuilt manually.
     fn install_update(&mut self) {
-        match update::install() {
-            Ok(()) => self.quit(),
-            Err(e) => self.push_popup(PopupKind::Error(e)),
-        }
+        update::open_release();
     }
 
     fn on_update(&mut self, s: Status) {
@@ -2374,7 +2371,7 @@ impl App {
             _ => String::new(),
         };
         if update::note(s) {
-            self.note(GLYPH_UPDATE, tr("Update ready"), &trf("{}: open the island and click Update", &[&version]));
+            self.note(GLYPH_UPDATE, tr("Upstream update"), &trf("{} is out on GitHub — merge and rebuild when ready", &[&version]));
         }
         crate::settings::window::refresh();
         self.redraw();

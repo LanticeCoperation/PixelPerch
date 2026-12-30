@@ -219,8 +219,6 @@ Images	Ảnh
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Trong Explorer và trên màn hình nền; phím mũi tên để chuyển tiếp, Space hoặc Esc để đóng
 In {} days	Sau {} ngày
 Install	Cài đặt
-Install and restart	Cài đặt và khởi động lại
-Install update	Cài đặt bản cập nhật
 Installed apps	Ứng dụng đã cài đặt
 Installing. Windows asks for your permission for notifications…	Đang cài đặt. Windows sẽ xin phép bạn cho thông báo…
 Installing…	Đang cài đặt…
@@ -357,7 +355,6 @@ Office couldn't be started	Không thể khởi động Office
 Office couldn't convert that file	Office không thể chuyển đổi tệp đó
 Office took too long	Office mất quá nhiều thời gian
 On	Bật
-On GitHub, every hour; they are installed when you say so	Kiểm tra trên GitHub mỗi giờ. Chỉ cài đặt khi bạn đồng ý
 On the island, 10 minutes before each one starts	Trên island, 10 phút trước khi mỗi sự kiện bắt đầu
 On the left, under “Settings for my calendars”, pick a calendar.	Ở bên trái, dưới “Cài đặt cho lịch của tôi” (“Settings for my calendars”), hãy chọn một lịch.
 One moment	Chờ một chút
@@ -524,7 +521,6 @@ The notch already shows the time when nothing is playing	Notch đã hiện giờ
 The picture service didn't answer	Dịch vụ ảnh không phản hồi
 The shelf is full	Ngăn tệp đã đầy
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
-The update is being fetched again	Bản cập nhật đang được tải lại
 The weather service didn't answer	Dịch vụ thời tiết không phản hồi
 The window couldn't be opened.	Không thể mở cửa sổ.
 Theme	Chủ đề
@@ -533,7 +529,6 @@ Themes	Chủ đề
 Then go to another folder or app and drag them out again	Sau đó chuyển sang thư mục hoặc ứng dụng khác và kéo chúng ra lại
 There is no room for the pictures	Không đủ chỗ cho các ảnh
 There is no room to work in	Không thể tạo thư mục tạm
-There is no update	Không có bản cập nhật
 There is no wallpaper of your own to go back to	Không có hình nền riêng của bạn để quay lại
 These never pop up	Những mục này không bao giờ hiện lên
 Thin line	Đường mỏng
@@ -577,7 +572,6 @@ Until {}	Đến {}
 Untitled window	Cửa sổ không có tiêu đề
 Up to 8 calendars can be followed.	Có thể theo dõi tối đa 8 lịch.
 Update	Cập nhật
-Update ready	Bản cập nhật đã sẵn sàng
 Updated	Đã cập nhật
 Updates	Cập nhật
 Updates come from the Microsoft Store	Bản cập nhật đến từ Microsoft Store
@@ -665,7 +659,6 @@ under 1 min	dưới 1 phút
 {} h	{} giờ
 {} h {} min	{} giờ {} phút
 {} is out of range	{} nằm ngoài phạm vi
-{} is ready	{} đã sẵn sàng
 {} is taken by another app. Pick other keys in Settings.	{} đang được ứng dụng khác sử dụng. Hãy chọn phím khác trong Cài đặt.
 {} min	{} phút
 {} more, scroll here	{} mục nữa, cuộn ở đây
@@ -677,7 +670,6 @@ under 1 min	dưới 1 phút
 {} videos	{} video
 {} — {} windows	{} — {} cửa sổ
 {}, feels like {}	{}, cảm giác như {}
-{}: open the island and click Update	{}: mở island và nhấp Cập nhật
 {}d	{}ng
 {}h	{}g
 {}m	{}p
@@ -847,3 +839,9 @@ Stay visible on notifications	Giữ hiển thị khi có thông báo
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Khi bật Tự động ẩn: giữ thanh dock hiển thị trong khi một ứng dụng có thông báo chưa đọc hoặc nhấp nháy
 Show seconds on the clock	Hiển thị giây trên đồng hồ
 Updates every second on the island, dock and Start	Cập nhật mỗi giây trên đảo, thanh dock và Start
+Checks upstream on GitHub every hour and notifies you only	Kiểm tra upstream trên GitHub mỗi giờ và chỉ thông báo
+Upstream update	Cập nhật upstream
+{} is out on GitHub — merge and rebuild when ready	{} đã phát hành trên GitHub — hãy merge và build lại khi sẵn sàng
+{} is out upstream	{} đã có trên upstream
+Open release page	Mở trang phát hành
+View upstream update	Xem cập nhật upstream

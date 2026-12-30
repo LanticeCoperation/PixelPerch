@@ -218,8 +218,6 @@ Images	Bilder
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Im Explorer und auf dem Desktop; Pfeiltasten blättern, Leertaste oder Esc schließt
 In {} days	In {} Tagen
 Install	Installieren
-Install and restart	Installieren und neu starten
-Install update	Update installieren
 Installed apps	Installierte Apps
 Installing. Windows asks for your permission for notifications…	Installation läuft. Windows fragt nach Ihrer Erlaubnis für Benachrichtigungen…
 Installing…	Wird installiert…
@@ -355,7 +353,6 @@ Office couldn't be started	Office konnte nicht gestartet werden
 Office couldn't convert that file	Office konnte die Datei nicht konvertieren
 Office took too long	Office hat zu lange gebraucht
 On	Ein
-On GitHub, every hour; they are installed when you say so	Auf GitHub, jede Stunde; installiert wird erst auf Ihren Wunsch
 On the island, 10 minutes before each one starts	In der Insel, 10 Minuten vor Beginn
 On the left, under “Settings for my calendars”, pick a calendar.	Wählen Sie links unter „Einstellungen für meine Kalender“ einen Kalender aus.
 One moment	Einen Moment
@@ -551,7 +548,6 @@ The notch already shows the time when nothing is playing	Die Notch zeigt bereits
 The picture service didn't answer	Der Bilderdienst antwortet nicht
 The shelf is full	Die Ablage ist voll
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.
-The update is being fetched again	Das Update wird erneut geladen
 The weather service didn't answer	Der Wetterdienst antwortet nicht
 The window couldn't be opened.	Das Fenster konnte nicht geöffnet werden.
 Theme	Design
@@ -561,7 +557,6 @@ Themes without an accent of their own use it, and follow when it changes	Designs
 Then go to another folder or app and drag them out again	Dann in einen anderen Ordner oder eine App wechseln und sie wieder herausziehen
 There is no room for the pictures	Kein Platz für die Bilder
 There is no room to work in	Temporärer Ordner konnte nicht erstellt werden
-There is no update	Kein Update vorhanden
 There is no wallpaper of your own to go back to	Kein eigener Hintergrund zum Wiederherstellen
 These never pop up	Für diese Apps erscheinen keine Pop-ups in der Insel
 Thin line	Dünne Linie
@@ -604,7 +599,6 @@ Until {}	Bis {}
 Untitled window	Fenster ohne Titel
 Up to 8 calendars can be followed.	Bis zu 8 Kalender können abonniert werden.
 Update	Update
-Update ready	Update bereit
 Updated	Aktualisiert
 Updates	Updates
 Updates come from the Microsoft Store	Updates kommen aus dem Microsoft Store
@@ -688,7 +682,6 @@ under 1 min	unter 1 Min.
 {} h	{} Std.
 {} h {} min	{} Std. {} Min.
 {} is out of range	{} ist außer Reichweite
-{} is ready	{} ist bereit
 {} is taken by another app. Pick other keys in Settings.	{} wird von einer anderen App verwendet. Wählen Sie andere Tasten unter Einstellungen.
 {} min	{} Min.
 {} more, scroll here	{} weitere, hier scrollen
@@ -700,7 +693,6 @@ under 1 min	unter 1 Min.
 {} videos	{} Videos
 {} — {} windows	{} — {} Fenster
 {}, feels like {}	{}, gefühlt {}
-{}: open the island and click Update	{}: Öffnen Sie die Insel und klicken Sie auf „Update“
 {}d	{} Tg.
 {}h	{} Std.
 {}m	{} Min.
@@ -847,3 +839,9 @@ Stay visible on notifications	Bei Benachrichtigungen sichtbar bleiben
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Bei aktivem automatischem Ausblenden: Dock sichtbar lassen, solange eine App ungelesene Benachrichtigungen hat oder blinkt
 Show seconds on the clock	Sekunden in der Uhr anzeigen
 Updates every second on the island, dock and Start	Wird jede Sekunde auf der Insel, im Dock und im Startmenü aktualisiert
+Checks upstream on GitHub every hour and notifies you only	Prüft stündlich auf GitHub auf Upstream-Updates und benachrichtigt nur
+Upstream update	Upstream-Update
+{} is out on GitHub — merge and rebuild when ready	{} ist auf GitHub erschienen — bei Bedarf zusammenführen und neu bauen
+{} is out upstream	{} ist im Upstream erschienen
+Open release page	Release-Seite öffnen
+View upstream update	Upstream-Update ansehen

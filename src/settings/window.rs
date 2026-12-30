@@ -1448,7 +1448,7 @@ fn update_words(s: &Status) -> (Option<String>, &'static str, Hit) {
         Status::Looking => check(tr("Looking…")),
         Status::Latest => check(tr("This is the newest")),
         Status::Trouble => check(tr("GitHub couldn't be asked")),
-        Status::Ready(o) => (Some(trf("{} is ready", &[&o.version])), tr("Install and restart"), Hit::InstallUpdate),
+        Status::Ready(o) => (Some(trf("{} is out upstream", &[&o.version])), tr("Open release page"), Hit::InstallUpdate),
     }
 }
 

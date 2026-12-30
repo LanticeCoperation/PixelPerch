@@ -218,8 +218,6 @@ Images	चित्र
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Explorer और डेस्कटॉप में; तीर कुंजियों से आगे बढ़ें, Space या Esc से बंद करें
 In {} days	{} दिन में
 Install	इंस्टॉल करें
-Install and restart	इंस्टॉल करें और पुनः प्रारंभ करें
-Install update	अपडेट इंस्टॉल करें
 Installed apps	इंस्टॉल किए गए ऐप्स
 Installing. Windows asks for your permission for notifications…	इंस्टॉल हो रहा है। Windows सूचनाओं के लिए आपकी अनुमति माँगेगा…
 Installing…	इंस्टॉल हो रहा है…
@@ -355,7 +353,6 @@ Office couldn't be started	Office प्रारंभ नहीं हो स�
 Office couldn't convert that file	Office वह फ़ाइल कन्वर्ट नहीं कर सका
 Office took too long	Office ने बहुत समय लिया
 On	चालू
-On GitHub, every hour; they are installed when you say so	GitHub पर, हर घंटे; आपके कहने पर इंस्टॉल होते हैं
 On the island, 10 minutes before each one starts	आइलैंड पर, हर इवेंट शुरू होने से 10 मिनट पहले
 On the left, under “Settings for my calendars”, pick a calendar.	बाईं ओर, “Settings for my calendars” के नीचे एक कैलेंडर चुनें।
 One moment	एक क्षण
@@ -551,7 +548,6 @@ The notch already shows the time when nothing is playing	कुछ न चलन
 The picture service didn't answer	चित्र सेवा ने जवाब नहीं दिया
 The shelf is full	शेल्फ़ भर गया है
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
-The update is being fetched again	अपडेट फिर से लाया जा रहा है
 The weather service didn't answer	मौसम सेवा ने जवाब नहीं दिया
 The window couldn't be opened.	विंडो खोली नहीं जा सकी।
 Theme	थीम
@@ -561,7 +557,6 @@ Themes without an accent of their own use it, and follow when it changes	जि�
 Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
 There is no room for the pictures	चित्रों के लिए जगह नहीं है
 There is no room to work in	अस्थायी फ़ोल्डर नहीं बनाया जा सका
-There is no update	कोई अपडेट नहीं है
 There is no wallpaper of your own to go back to	वापस जाने के लिए आपका अपना कोई वॉलपेपर नहीं है
 These never pop up	इन ऐप्स की सूचनाएँ आइलैंड पर पॉप अप नहीं होंगी
 Thin line	पतली लाइन
@@ -604,7 +599,6 @@ Until {}	{} तक
 Untitled window	बिना शीर्षक की विंडो
 Up to 8 calendars can be followed.	अधिकतम 8 कैलेंडर फ़ॉलो किए जा सकते हैं।
 Update	अपडेट
-Update ready	अपडेट तैयार है
 Updated	अपडेट हो गया
 Updates	अपडेट
 Updates come from the Microsoft Store	अपडेट Microsoft Store से आते हैं
@@ -688,7 +682,6 @@ under 1 min	1 मिनट से कम
 {} h	{} घं.
 {} h {} min	{} घं. {} मिनट
 {} is out of range	{} रेंज से बाहर है
-{} is ready	{} तैयार है
 {} is taken by another app. Pick other keys in Settings.	{} किसी दूसरे ऐप द्वारा उपयोग में है। सेटिंग्स में दूसरी कुंजियाँ चुनें।
 {} min	{} मिनट
 {} more, scroll here	{} और, यहाँ स्क्रॉल करें
@@ -700,7 +693,6 @@ under 1 min	1 मिनट से कम
 {} videos	{} वीडियो
 {} — {} windows	{} — {} विंडो
 {}, feels like {}	{}, महसूस होता है {}
-{}: open the island and click Update	{}: आइलैंड खोलें और अपडेट पर क्लिक करें
 {}d	{}दि
 {}h	{}घं
 {}m	{}मि
@@ -847,3 +839,9 @@ Stay visible on notifications	सूचनाओं पर दृश्यमा
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	ऑटो-हाइड चालू होने पर: जब तक किसी ऐप में अपठित सूचना हो या वह फ़्लैश कर रहा हो, डॉक को बाहर रखें
 Show seconds on the clock	घड़ी में सेकंड दिखाएँ
 Updates every second on the island, dock and Start	आइलैंड, डॉक और स्टार्ट पर हर सेकंड अपडेट होता है
+Checks upstream on GitHub every hour and notifies you only	हर घंटे GitHub पर अपस्ट्रीम जांचता है और केवल सूचना देता है
+Upstream update	अपस्ट्रीम अपडेट
+{} is out on GitHub — merge and rebuild when ready	{} GitHub पर उपलब्ध है — तैयार होने पर मर्ज करके फिर से बिल्ड करें
+{} is out upstream	{} अपस्ट्रीम में उपलब्ध है
+Open release page	रिलीज़ पेज खोलें
+View upstream update	अपस्ट्रीम अपडेट देखें

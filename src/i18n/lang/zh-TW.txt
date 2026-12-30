@@ -218,8 +218,6 @@ Images	圖片
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	在檔案檔案總管和桌面中；方向鍵切換，空白鍵或 Esc 關閉
 In {} days	{} 天後
 Install	安裝
-Install and restart	安裝並重新啟動
-Install update	安裝更新
 Installed apps	已安裝的應用程式
 Installing. Windows asks for your permission for notifications…	正在安裝。Windows 會向你要求通知的權限…
 Installing…	正在安裝…
@@ -355,7 +353,6 @@ Office couldn't be started	無法啟動 Office
 Office couldn't convert that file	Office 無法轉換該檔案
 Office took too long	Office 花費時間過長
 On	開
-On GitHub, every hour; they are installed when you say so	每小時在 GitHub 上檢查一次；經你同意後才安裝
 On the island, 10 minutes before each one starts	在每個活動開始前 10 分鐘顯示在靈動島上
 On the left, under “Settings for my calendars”, pick a calendar.	在左側的「我的日曆設定」下，選擇一個日曆。
 One moment	請稍候
@@ -551,7 +548,6 @@ The notch already shows the time when nothing is playing	未播放時，瀏海�
 The picture service didn't answer	圖片服務沒有回應
 The shelf is full	檔案架已滿
 The update couldn't be put in place. Nothing has changed.	無法套用更新。未做任何更改。
-The update is being fetched again	正在重新下載更新
 The weather service didn't answer	天氣服務沒有回應
 The window couldn't be opened.	無法開啟視窗。
 Theme	主題
@@ -561,7 +557,6 @@ Themes without an accent of their own use it, and follow when it changes	本身�
 Then go to another folder or app and drag them out again	然後切換到其他資料夾或應用程式，再將其拖出
 There is no room for the pictures	沒有空間存放圖片
 There is no room to work in	無法建立臨時資料夾
-There is no update	沒有可用更新
 There is no wallpaper of your own to go back to	沒有可還原的你自己的桌布
 These never pop up	這些應用程式的通知不會從靈動島跳出
 Thin line	細線
@@ -604,7 +599,6 @@ Until {}	直到 {}
 Untitled window	無標題視窗
 Up to 8 calendars can be followed.	最多可追蹤 8 個行事曆。
 Update	更新
-Update ready	更新已就緒
 Updated	已更新
 Updates	更新
 Updates come from the Microsoft Store	更新來自 Microsoft Store
@@ -688,7 +682,6 @@ under 1 min	不到 1 分鐘
 {} h	{} 小時
 {} h {} min	{} 小時 {} 分鐘
 {} is out of range	{} 不在範圍內
-{} is ready	{} 已就緒
 {} is taken by another app. Pick other keys in Settings.	{} 已被其他應用程式佔用。請在“設定”中選擇其他快速鍵。
 {} min	{} 分鐘
 {} more, scroll here	還有 {} 項，在此捲動
@@ -700,7 +693,6 @@ under 1 min	不到 1 分鐘
 {} videos	{} 個影片
 {} — {} windows	{} — {} 個視窗
 {}, feels like {}	{}，體感 {}
-{}: open the island and click Update	{}：開啟靈動島並按一下“更新”
 {}d	{}天
 {}h	{}小時
 {}m	{}分鐘
@@ -847,3 +839,9 @@ Stay visible on notifications	有通知時保持顯示
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	開啟自動隱藏時：只要應用程式有未讀通知或正在閃爍，就保持 Dock 可見
 Show seconds on the clock	時鐘顯示秒數
 Updates every second on the island, dock and Start	在動態島、Dock 和開始功能表中每秒更新
+Checks upstream on GitHub every hour and notifies you only	每小時檢查 GitHub 上游更新，僅通知不自動安裝
+Upstream update	上游有新版本
+{} is out on GitHub — merge and rebuild when ready	GitHub 上游已發布 {}，請於方便時自行合併並重新編譯
+{} is out upstream	上游已發布 {}
+Open release page	開啟發布頁面
+View upstream update	查看上游更新

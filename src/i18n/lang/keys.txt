@@ -75,6 +75,7 @@ Change
 Changing…
 Check for updates
 Checking the link…
+Checks upstream on GitHub every hour and notifies you only
 Choose files
 City
 Clear
@@ -248,8 +249,6 @@ Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In {} days
 Install
-Install and restart
-Install update
 Installed apps
 Installing. Windows asks for your permission for notifications…
 Installing…
@@ -423,7 +422,6 @@ Office couldn't convert that file
 Office took too long
 Older days go at the next start or the next day
 On
-On GitHub, every hour; they are installed when you say so
 On the closed island, between the cover and the bars
 On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
@@ -446,6 +444,7 @@ Open height
 Open island
 Open island key
 Open network
+Open release page
 Open width
 Open {}
 Opens or closes the island from any app
@@ -647,7 +646,6 @@ The one playing
 The picture service didn't answer
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
-The update is being fetched again
 The weather service didn't answer
 The window couldn't be opened.
 Their copies stay out of the history
@@ -658,7 +656,6 @@ Themes without an accent of their own use it, and follow when it changes
 Then go to another folder or app and drag them out again
 There is no room for the pictures
 There is no room to work in
-There is no update
 There is no wallpaper of your own to go back to
 These never pop up
 Thin line
@@ -711,16 +708,17 @@ Until {}
 Untitled window
 Up to 8 calendars can be followed.
 Update
-Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
 Updates every second on the island, dock and Start
+Upstream update
 Use PixelPerch's taskbar
 VPN
 Version {}
 View account
 View my benefits
+View upstream update
 Violet
 Voice access
 Volume
@@ -822,7 +820,8 @@ under 1 min
 {} h
 {} h {} min
 {} is out of range
-{} is ready
+{} is out on GitHub — merge and rebuild when ready
+{} is out upstream
 {} is taken by another app. Pick other keys in Settings.
 {} min
 {} more, scroll here
@@ -836,7 +835,6 @@ under 1 min
 {}% less
 {}% more
 {}, feels like {}
-{}: open the island and click Update
 {}d
 {}h
 {}m

@@ -1,7 +1,7 @@
-//! Updates from the project's releases on GitHub: looked for every ten
-//! minutes, fetched, and put in place when the user says so. Nothing is run
-//! that isn't signed with the project's own key. The copy from the Microsoft
-//! Store does none of this: the Store updates it.
+//! Updates from the upstream project's releases on GitHub: looked for every
+//! hour and announced when a newer signed release is out. Nothing is
+//! downloaded or installed, so this fork is never overwritten. The copy from
+//! the Microsoft Store does none of this: the Store updates it.
 
 pub mod offer;
 
@@ -10,7 +10,6 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::Duration;
 
-use crate::i18n::tr;
 use crate::config::data_dir;
 use crate::setup::install;
 use crate::events::{AppEvent, EventSender};
@@ -21,6 +20,8 @@ use crate::window::tray::TrayCommand;
 use offer::{Found, Offer};
 
 pub const PAGE: &str = "https://github.com/Rover1218/PixelPerch";
+/// Where the newest upstream release can be viewed and merged from.
+pub const RELEASES: &str = "https://github.com/Rover1218/PixelPerch/releases/latest";
 /// The videos about PixelPerch.
 pub const CHANNEL: &str = "https://www.youtube.com/@Rover_Op";
 /// Where people talk about it and help each other. The invite never expires.
@@ -140,7 +141,7 @@ fn run(tx: &EventSender, asked: &Receiver<()>, by_itself: bool) {
             return;
         }
         wait = EVERY;
-        let found = look(&ready).inspect_err(|e| log::debug(&format!("update: {e}"))).ok();
+        let found = look().inspect_err(|e| log::debug(&format!("update: {e}"))).ok();
         let now = after(found, &ready);
         if let Status::Ready(o) = &now {
             ready = Some(o.clone());
@@ -149,50 +150,21 @@ fn run(tx: &EventSender, asked: &Receiver<()>, by_itself: bool) {
     }
 }
 
-/// The setup that lies there, if it is still the one of `offer`.
-fn fetched(offer: &Offer) -> Option<Vec<u8>> {
-    std::fs::read(folder().join(SETUP)).ok().filter(|f| offer.matches(f))
-}
-
-/// Looks at the newest release, and fetches its setup if it is newer.
-fn look(ready: &Option<Offer>) -> Result<Status, String> {
+/// Looks at the newest upstream release and verifies its signature without
+/// downloading the setup file.
+fn look() -> Result<Status, String> {
     let net = Net::new().map_err(|e| e.to_string())?;
     let json = net.json(&format!("{FEED}{OFFER}")).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
-    let offer = match offer::read(json, offer::current()) {
-        Found::Latest => return Ok(Status::Latest),
-        Found::Refused => return Err("the release isn't signed by the project".into()),
-        Found::Newer(o) => o,
-    };
-    if ready.as_ref() == Some(&offer) && fetched(&offer).is_some() {
-        return Ok(Status::Ready(offer));
+    match offer::read(json, offer::current()) {
+        Found::Latest => Ok(Status::Latest),
+        Found::Refused => Err("the release isn't signed by the project".into()),
+        Found::Newer(o) => Ok(Status::Ready(o)),
     }
-    let file = net.bytes(&format!("{FEED}{SETUP}")).map_err(|e| e.to_string())?.ok_or("the release has no setup")?;
-    if !offer.matches(&file) {
-        return Err("the setup isn't the one the release speaks of".into());
-    }
-    std::fs::create_dir_all(folder()).and_then(|_| std::fs::write(folder().join(SETUP), file)).map_err(|e| e.to_string())?;
-    Ok(Status::Ready(offer))
 }
 
-/// Starts the fetched setup; it waits for this program to end, takes its
-/// place and starts it again.
-pub fn install() -> Result<(), String> {
-    let Status::Ready(offer) = status() else { return Err(tr("There is no update").into()) };
-    // Once more: it has been lying there.
-    let Some(file) = fetched(&offer) else {
-        check_now();
-        return Err(tr("The update is being fetched again").into());
-    };
-    // Outside our folder, which it works on; held unchanged until it runs.
-    let (setup, _held) = install::stage_temp(SETUP, &file).map_err(|e| e.to_string())?;
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let dir = exe.parent().ok_or("no folder")?;
-    let from = folder().join("from.txt");
-    let _ = std::fs::write(&from, env!("CARGO_PKG_VERSION"));
-    install::start_setup(&setup, crate::setup::UPDATE, dir).inspect_err(|_| {
-        // Nothing was tried, so the next start has nothing to report.
-        let _ = std::fs::remove_file(&from);
-    })
+/// Opens the newest upstream release page in the default browser.
+pub fn open_release() {
+    crate::controls::system::open(RELEASES);
 }
 
 #[derive(Debug, PartialEq)]
@@ -264,5 +236,10 @@ mod tests {
         assert!(!note(Status::Latest));
         assert!(note(Status::Ready(o.clone())));
         assert!(!note(Status::Ready(o)));
+    }
+
+    #[test]
+    fn releases_page_matches_the_project_page() {
+        assert_eq!(RELEASES, format!("{PAGE}/releases/latest"));
     }
 }
