@@ -339,7 +339,9 @@ impl Devices {
             Some(DetailKind::Accessibility) => self.access = access::read(&mut self.procs),
             Some(DetailKind::Project) => self.project = project::current(),
             Some(DetailKind::Herdr) => self.refresh_herdr(),
-            Some(DetailKind::Vpn) => self.refresh_vpns(),
+            // Otherwise read with the tile, just before.
+            Some(DetailKind::Vpn) if force => self.refresh_vpns(),
+            Some(DetailKind::Vpn) => {}
             Some(kind) => {
                 if let Some(list) = self.ask(kind, force) {
                     self.take(list);

@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use windows::Win32::NetworkManagement::Rras::{
     ERROR_AUTHENTICATION_FAILURE, ERROR_BUFFER_TOO_SMALL, ERROR_INTERACTIVE_MODE, ERROR_NO_ANSWER, ERROR_VPN_DISCONNECT,
-    ERROR_VPN_REFUSED, ERROR_VPN_TIMEOUT, HRASCONN, RASCONNSTATUSW, RASCONNW, RASCS_Connected, RASDIALPARAMSW, RASENTRYNAMEW,
+    ERROR_VPN_REFUSED, ERROR_VPN_TIMEOUT, HRASCONN, RASCONNSTATUSW, RASCONNW, RASCONNSTATE, RASCS_Connected, RASCS_Disconnected, RASDIALPARAMSW, RASENTRYNAMEW,
     RASENTRYW, RASET_Vpn,
 };
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
@@ -169,10 +169,19 @@ fn connections(r: &Ras) -> Vec<(VpnId, HRASCONN)> {
         .collect()
 }
 
+/// One that has ended may stay in Windows' list for a while: it isn't busy.
+fn state_of(s: RASCONNSTATE) -> VpnState {
+    match s {
+        s if s == RASCS_Connected => VpnState::On,
+        s if s == RASCS_Disconnected => VpnState::Off,
+        _ => VpnState::Busy,
+    }
+}
+
 fn status(r: &Ras, h: HRASCONN) -> Option<VpnState> {
     let mut s = RASCONNSTATUSW { dwSize: size::<RASCONNSTATUSW>(), ..Default::default() };
     let e = unsafe { (r.status)(h, &mut s) };
-    (e == 0).then_some(if s.rasconnstate == RASCS_Connected { VpnState::On } else { VpnState::Busy })
+    (e == 0).then(|| state_of(s.rasconnstate))
 }
 
 /// Every VPN set up in Windows, by name.
@@ -261,7 +270,7 @@ const END_MS: u64 = 5000;
 fn hang_up(r: &Ras, h: HRASCONN) -> bool {
     let e = unsafe { (r.hang_up)(h) };
     let end = Instant::now() + Duration::from_millis(END_MS);
-    while status(r, h).is_some() {
+    while status(r, h).is_some_and(|s| s != VpnState::Off) {
         if Instant::now() >= end {
             log::debug(&format!("VPN still there after hanging up: {e}"));
             return false;
@@ -276,6 +285,10 @@ pub fn disconnect(ids: &[VpnId]) -> Result<(), String> {
     let mut done = true;
     for (_, h) in connections(r).into_iter().filter(|(id, _)| ids.contains(id)) {
         done &= hang_up(r, h);
+    }
+    // One connected elsewhere and ended here was used last too.
+    if let ([id], true) = (ids, done) {
+        remember(id);
     }
     if done { Ok(()) } else { Err(k!("Windows couldn't disconnect the VPN").into()) }
 }
@@ -323,6 +336,13 @@ mod tests {
         // The same name, but everybody's instead of this user's.
         let other = VpnId { name: "Work".into(), book: r"C:\b\rasphone.pbk".into() };
         assert_eq!(flip(&all, Some(&other)), Flip::Choose);
+    }
+
+    #[test]
+    fn a_connection_that_has_ended_is_not_busy() {
+        assert_eq!(state_of(RASCS_Connected), VpnState::On);
+        assert_eq!(state_of(RASCS_Disconnected), VpnState::Off);
+        assert_eq!(state_of(RASCONNSTATE(0)), VpnState::Busy);
     }
 
     #[test]
