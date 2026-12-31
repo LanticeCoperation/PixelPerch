@@ -12,11 +12,12 @@ use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE, TF_IPPMF_FORSESSION, TF_PROFILETYPE_KEYBOARDLAYOUT,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyboardLayout, GetKeyboardLayoutList, HKL};
-use windows::Win32::UI::Input::Ime::ImmGetDefaultIMEWnd;
-use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId, PostMessageW, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_IME_CONTROL, WM_INPUTLANGCHANGEREQUEST};
+use windows::Win32::UI::Input::Ime::{ImmGetContext, ImmGetDefaultIMEWnd, ImmReleaseContext};
+use windows::Win32::UI::WindowsAndMessaging::{GUITHREADINFO, GetForegroundWindow, GetGUIThreadInfo, GetWindowThreadProcessId, PostMessageW, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_IME_CONTROL, WM_INPUTLANGCHANGEREQUEST};
 use windows::Win32::UI::Shell::SHLoadIndirectString;
 use windows::core::{GUID, HSTRING, PCWSTR, PWSTR, Result};
 
+use super::winwatch;
 use crate::log;
 
 /// What the dock shows: the language over its region, as Windows' taskbar does.
@@ -86,7 +87,7 @@ pub fn current() -> Option<LangLabel> {
 
 /// What the input method in front types now (#274): its own letters or
 /// English, as Windows' taskbar shows it. `None` for a layout without one,
-/// or when the app in front can't be asked.
+/// when the app in front can't be asked, or while a menu of ours has the keyboard.
 pub fn ime_mode() -> Option<&'static str> {
     const IMC_GETCONVERSIONMODE: usize = 1;
     const IMC_GETOPENSTATUS: usize = 5;
@@ -95,7 +96,15 @@ pub fn ime_mode() -> Option<&'static str> {
         return None;
     }
     // SAFETY: plain queries; a window that is gone or hangs only fails.
-    let ime = unsafe { ImmGetDefaultIMEWnd(GetForegroundWindow()) };
+    let ime = unsafe {
+        let typed_in = typed_in(GetForegroundWindow());
+        // The dock's menus have no input method: it says nothing about the
+        // one that is used again once they close.
+        if winwatch::is_this_program(typed_in.0 as isize) && !has_ime(typed_in) {
+            return None;
+        }
+        ImmGetDefaultIMEWnd(typed_in)
+    };
     if ime.is_invalid() {
         return None;
     }
@@ -105,6 +114,29 @@ pub fn ime_mode() -> Option<&'static str> {
         (sent.0 != 0).then_some(got)
     };
     Some(mode_text(lang, ask(IMC_GETOPENSTATUS)? != 0, ask(IMC_GETCONVERSIONMODE)? as u32))
+}
+
+/// The window inside `front` that has the keyboard, or `front` itself. In
+/// Teams and other apps made of a web page it belongs to another program,
+/// and the window around it always says English.
+fn typed_in(front: HWND) -> HWND {
+    let mut info = GUITHREADINFO { cbSize: size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+    // SAFETY: a plain query; `info` says its size.
+    let known = unsafe { GetGUIThreadInfo(GetWindowThreadProcessId(front, None), &mut info) }.is_ok();
+    if known && !info.hwndFocus.is_invalid() { info.hwndFocus } else { front }
+}
+
+/// Whether `hwnd`, a window of this thread, has an input method.
+fn has_ime(hwnd: HWND) -> bool {
+    // SAFETY: what is got is given back.
+    unsafe {
+        let context = ImmGetContext(hwnd);
+        if context.is_invalid() {
+            return false;
+        }
+        let _ = ImmReleaseContext(hwnd, context);
+        true
+    }
 }
 
 /// The longest the dock waits for the app in front to answer.
@@ -311,6 +343,32 @@ mod tests {
 
     const US: isize = 0x0409_0409;
     const DVORAK: isize = 0xF002_0409u32 as i32 as isize;
+
+    #[test]
+    #[ignore = "shows a small window for a moment"]
+    fn live_the_window_typed_in_is_the_one_inside() {
+        use windows::Win32::UI::Input::KeyboardAndMouse::SetFocus;
+        use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DestroyWindow, WINDOW_EX_STYLE, WS_CHILD, WS_POPUP, WS_VISIBLE};
+        use windows::core::w;
+        let make = |parent: Option<HWND>, style| unsafe {
+            CreateWindowExW(WINDOW_EX_STYLE::default(), w!("STATIC"), w!(""), style | WS_VISIBLE, 0, 0, 40, 40, parent, None, None, None)
+        }
+        .unwrap();
+        let outer = make(None, WS_POPUP);
+        let inner = make(Some(outer), WS_CHILD);
+        let _ = unsafe { SetFocus(Some(inner)) };
+        let found = typed_in(outer);
+        unsafe { DestroyWindow(outer) }.unwrap();
+        assert_eq!(found, inner);
+    }
+
+    /// Only looks: what the dock would say of the window in front.
+    #[test]
+    #[ignore = "depends on the window in front"]
+    fn live_mode_of_the_window_in_front() {
+        let front = unsafe { GetForegroundWindow() };
+        println!("{} typed in {}: {:?}", winwatch::class_of(front), winwatch::class_of(typed_in(front)), ime_mode());
+    }
 
     /// Live check (run with --ignored): every installed layout's keyboard
     /// is named. Prints counts only.

@@ -213,7 +213,9 @@ copies ask the newest release for `update-arm64.json`.
   less room without changing their icon sizes. The slot itself takes clicks.
 - **Items beside the clock** (`[taskbar] status_order`, #254) have an order of
   their own; what the list leaves out follows in the usual order. **IME mode**
-  (`[taskbar] ime`, `lang.rs`, #274) is off at first.
+  (`[taskbar] ime`, `lang.rs`, #274) is off at first. It asks the window with the
+  keyboard, not the one in front: Teams' text box belongs to another program inside
+  it, and the window around it always says English.
 - **Which apps a dock shows** (`[taskbar] apps`): all, only those open on its
   screen with the pins ("screen"), or without them ("open", #185).
 - **Right-clicking the dock** (`buttons.rs`, `dock_lines`) also offers
