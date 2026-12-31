@@ -869,3 +869,5 @@ File Explorer	File Explorer
 Your apps in Start's menu	Ứng dụng của bạn trong menu Start
 Right-click Start to open them	Nhấp chuột phải vào Start để mở
 None yet. They come first in the menu.	Chưa có. Chúng nằm đầu menu.
+Update and shut down	Cập nhật và tắt máy
+Update and restart	Cập nhật và khởi động lại

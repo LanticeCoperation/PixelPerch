@@ -869,3 +869,5 @@ File Explorer	Explorador de archivos
 Your apps in Start's menu	Tus aplicaciones en el menú de Inicio
 Right-click Start to open them	Haz clic derecho en Inicio para abrirlas
 None yet. They come first in the menu.	Ninguna todavía. Aparecen primero en el menú.
+Update and shut down	Actualizar y apagar
+Update and restart	Actualizar y reiniciar

@@ -869,3 +869,5 @@ File Explorer	檔案總管
 Your apps in Start's menu	開始鈕右鍵選單的自訂程式
 Right-click Start to open them	在開始鈕上按右鍵即可開啟
 None yet. They come first in the menu.	還沒有。它們會排在選單最上面。
+Update and shut down	更新並關機
+Update and restart	更新並重新啟動

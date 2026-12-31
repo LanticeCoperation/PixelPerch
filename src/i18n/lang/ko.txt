@@ -869,3 +869,5 @@ File Explorer	파일 탐색기
 Your apps in Start's menu	시작 메뉴 오른쪽 클릭의 내 앱
 Right-click Start to open them	시작을 마우스 오른쪽 버튼으로 클릭하여 엽니다
 None yet. They come first in the menu.	아직 없습니다. 메뉴 맨 위에 표시됩니다.
+Update and shut down	업데이트 및 종료
+Update and restart	업데이트 및 다시 시작

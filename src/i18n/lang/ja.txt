@@ -869,3 +869,5 @@ File Explorer	エクスプローラー
 Your apps in Start's menu	スタートの右クリック メニューのアプリ
 Right-click Start to open them	スタートを右クリックして開きます
 None yet. They come first in the menu.	まだありません。メニューの先頭に表示されます。
+Update and shut down	更新してシャットダウン
+Update and restart	更新して再起動

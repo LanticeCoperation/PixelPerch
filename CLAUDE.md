@@ -227,6 +227,15 @@ copies ask the newest release for `update-arm64.json`.
   fixed: it doesn't follow Windows' changes. On a low screen `LEAST` says what is
   left out first. Win+X on the keyboard still opens Windows' menu. The user's own
   programs (`[taskbar] start_menu_apps`, at most `OWN_MAX`) come first in it.
+- **Keys in the dock's menus** (`menu_key` in `buttons.rs`): arrows, Home, End and
+  Enter in all of them, letters in Start's. What ends the session takes U first and
+  never a held key. A menu's window has no input method, or a Chinese keyboard would
+  keep the letters.
+- **An update that waits for a restart** (`update_waits` in `launcher/power.rs`) turns
+  Shut down and Restart into Update and shut down/restart, here and in our Start.
+  If Windows refuses, it is the plain one.
+- **A window over several screens** (`monitors::spans`), as Remote Desktop's: Windows
+  names one screen for it, but the dock and the island make way on each.
 - **Jump Lists** (`jumplist.rs`): read on demand when an app is right-clicked,
   capped in file size (2 MB) and time (120 ms). Recent and Frequent items come
   from `IApplicationDocumentLists` where Windows provides them; tasks, custom

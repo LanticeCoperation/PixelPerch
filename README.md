@@ -318,7 +318,8 @@ and PixelPerch's dock.
 Drag apps to reorder them. Drop a file on an app to open it there.
 Right-click the Start button for a menu like Windows' own (Win+X): settings,
 tools, a terminal, and Shut down, Restart and Sign out. Programs of your own
-go on top of it in **Settings, Taskbar, Your apps in Start's menu**. Right-click an
+go on top of it in **Settings, Taskbar, Your apps in Start's menu**. The arrows and
+the letters beside each line work too (U, then U to shut down). Right-click an
 app for its Jump List (recent items and tasks), plus **End task** when it is on in Windows' settings. To get
 Windows' own taskbar back, right-click the dock or PixelPerch's tray icon.
 Right-clicking the dock also gives Windows' Task Manager, Settings, Pause

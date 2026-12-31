@@ -118,6 +118,9 @@ pub fn fit(mut groups: Vec<Vec<Line>>, max_h: f32) -> Vec<Vec<Line>> {
     groups
 }
 
+/// Pressed before the letter of what ends the session, as in Windows' menu.
+pub const LEAVE: char = 'U';
+
 /// How many programs of the user's own the menu takes.
 pub const OWN_MAX: usize = 8;
 
@@ -201,6 +204,41 @@ impl Line {
         }
     }
 
+    /// The letter that picks it, as in Windows' own menu in English. What ends
+    /// the session takes `LEAVE` first, so one wrong key never does.
+    pub fn key(self) -> char {
+        match self {
+            Line::Page("ms-settings:appsfeatures") => 'P',
+            Line::Page("ms-settings:powersleep") => 'O',
+            Line::Page("ms-settings:about") => 'Y',
+            Line::Page("ms-settings:network-status") => 'W',
+            Line::Page("devmgmt.msc") => 'M',
+            Line::Page("diskmgmt.msc") => 'K',
+            Line::Page(_) => 'N',
+            Line::EventViewer => 'V',
+            Line::ComputerManagement => 'G',
+            Line::MobilityCenter => 'B',
+            Line::Terminal { admin: false } => 'I',
+            Line::Terminal { admin: true } => 'A',
+            Line::TaskManager => 'T',
+            Line::Explorer => 'E',
+            Line::Search => 'S',
+            Line::Run => 'R',
+            Line::Desktop => 'D',
+            Line::Power(Power::SignOut) => 'I',
+            Line::Power(Power::Lock) => 'L',
+            Line::Power(Power::Sleep) => 'S',
+            Line::Power(Power::Hibernate) => 'H',
+            Line::Power(Power::ShutDown | Power::UpdateShutDown) => 'U',
+            Line::Power(Power::Restart | Power::UpdateRestart) => 'R',
+        }
+    }
+
+    /// Its letters: with `LEAVE` before them, or not.
+    pub fn keys(self) -> String {
+        if matches!(self, Line::Power(_)) { format!("{LEAVE} {}", self.key()) } else { self.key().to_string() }
+    }
+
     /// What Windows is asked to open, and whether as administrator. `None`
     /// for what the dock does itself.
     fn opens(self) -> Option<(String, bool)> {
@@ -256,7 +294,7 @@ fn start(target: &str, folder: &OsStr, admin: bool, tell: bool) -> bool {
 mod tests {
     use super::*;
 
-    const LAPTOP: Has = Has { battery: true, power: power::Can { sleep: true, standby: false, hibernate: true } };
+    const LAPTOP: Has = Has { battery: true, power: power::Can { sleep: true, standby: false, hibernate: true, update: false } };
 
     fn height(g: &[Vec<Line>]) -> f32 {
         flyout::menu_layout(&rows(g), flyout::MENU_W).1.1
@@ -271,6 +309,17 @@ mod tests {
             if let Line::Page(address) = l {
                 assert!(pages::at(address).is_some(), "{address}");
             }
+        }
+    }
+
+    #[test]
+    fn every_line_has_letters_of_its_own_and_the_power_ones_take_two() {
+        let mut seen = std::collections::HashSet::new();
+        for l in groups(LAPTOP).concat() {
+            let keys = l.keys();
+            assert_eq!(keys.len() > 1, matches!(l, Line::Power(_)), "{l:?}");
+            assert_ne!(keys, LEAVE.to_string(), "{l:?}");
+            assert!(seen.insert(keys), "{l:?}");
         }
     }
 

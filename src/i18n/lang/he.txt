@@ -870,3 +870,5 @@ File Explorer	סייר הקבצים
 Your apps in Start's menu	היישומים שלך בתפריט של התחל
 Right-click Start to open them	לחיצה ימנית על התחל פותחת אותם
 None yet. They come first in the menu.	אין עדיין. הם מופיעים ראשונים בתפריט.
+Update and shut down	עדכון וכיבוי
+Update and restart	עדכון והפעלה מחדש

@@ -869,3 +869,5 @@ File Explorer	Datei-Explorer
 Your apps in Start's menu	Eigene Apps im Startmenü-Rechtsklick
 Right-click Start to open them	Mit Rechtsklick auf Start öffnen
 None yet. They come first in the menu.	Noch keine. Sie stehen im Menü ganz oben.
+Update and shut down	Aktualisieren und herunterfahren
+Update and restart	Aktualisieren und neu starten

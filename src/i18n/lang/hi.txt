@@ -869,3 +869,5 @@ File Explorer	फ़ाइल एक्सप्लोरर
 Your apps in Start's menu	स्टार्ट के मेनू में आपके ऐप
 Right-click Start to open them	इन्हें खोलने के लिए स्टार्ट पर राइट-क्लिक करें
 None yet. They come first in the menu.	अभी कोई नहीं। ये मेनू में सबसे ऊपर आते हैं।
+Update and shut down	अपडेट करें और शट डाउन करें
+Update and restart	अपडेट करें और पुनः आरंभ करें

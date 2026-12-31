@@ -869,3 +869,5 @@ File Explorer	Проводник
 Your apps in Start's menu	Ваши приложения в меню кнопки «Пуск»
 Right-click Start to open them	Открываются правым щелчком по «Пуску»
 None yet. They come first in the menu.	Пока нет. В меню они идут первыми.
+Update and shut down	Обновить и завершить работу
+Update and restart	Обновить и перезагрузить

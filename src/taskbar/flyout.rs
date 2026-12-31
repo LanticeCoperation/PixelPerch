@@ -9,7 +9,8 @@ use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
+use windows::Win32::UI::Input::KeyboardAndMouse::{VIRTUAL_KEY, VK_DOWN, VK_END, VK_ESCAPE, VK_HOME, VK_UP};
+use windows::Win32::UI::Input::Ime::{HIMC, ImmAssociateContext};
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_DBLCLKS, CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_TOPMOST, IDC_ARROW, LoadCursorW, PostMessageW, RegisterClassExW,
     SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetWindowPos, WA_INACTIVE, WM_ACTIVATE, WM_CLOSE, WM_KEYDOWN, WNDCLASSEXW,
@@ -47,6 +48,8 @@ pub const FADE_MS: u32 = 160;
 /// A glass menu (DIP): its width and row heights.
 pub const MENU_W: f32 = 220.0;
 pub const MENU_TASK_W: f32 = 260.0;
+/// Start's: "Update and shut down" is long in some languages.
+pub const MENU_START_W: f32 = 296.0;
 pub const MENU_ROW_H: f32 = 32.0;
 pub const MENU_HEADER_H: f32 = 26.0;
 pub const MENU_SEP_H: f32 = 9.0;
@@ -145,6 +148,21 @@ pub fn menu_hit_kinds(rows: &[RectF], kinds: &[MenuRowKind], x: f32, y: f32) -> 
     rows.iter()
         .zip(kinds)
         .position(|(r, k)| *k == MenuRowKind::Item && r.contains(x, y))
+}
+
+/// The row an arrow, Home or End goes to from `now`, past headers and lines
+/// and round at both ends; `None` for any other key.
+pub fn menu_step(kinds: &[MenuRowKind], now: Option<usize>, key: VIRTUAL_KEY) -> Option<usize> {
+    let is_item = |i: &usize| kinds[*i] == MenuRowKind::Item;
+    let first = || (0..kinds.len()).find(is_item);
+    let last = || (0..kinds.len()).rev().find(is_item);
+    match (key, now) {
+        (VK_HOME, _) | (VK_DOWN, None) => first(),
+        (VK_END, _) | (VK_UP, None) => last(),
+        (VK_DOWN, Some(n)) => (n + 1..kinds.len()).find(is_item).or_else(first),
+        (VK_UP, Some(n)) => (0..n.min(kinds.len())).rev().find(is_item).or_else(last),
+        _ => None,
+    }
 }
 
 /// Maximum menu height in DIP between `anchor` and the screen's `monitor` edge
@@ -337,6 +355,10 @@ impl Flyout {
         };
         let (ox, oy) = pop_origin(r, anchor);
         let hwnd = window(RectI { left: r.left, top: r.top, right: r.left + w, bottom: r.top + h })?;
+        if matches!(kind, FlyoutKind::Menu(_)) {
+            // Letters pick a line: a composing keyboard would keep them.
+            let _ = unsafe { ImmAssociateContext(hwnd, HIMC::default()) };
+        }
         // From here, a failure destroys the window.
         let built = (|| {
             let mut visual = IslandVisual::new(dev, hwnd)?;
@@ -476,6 +498,18 @@ impl Drop for Flyout {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_arrows_go_round_a_menu_past_its_headers_and_lines() {
+        use MenuRowKind::{Header, Item, Separator};
+        let kinds = [Header, Item, Item, Separator, Item];
+        let go = |key| [None, Some(1), Some(2), Some(4)].map(|now| menu_step(&kinds, now, key));
+        assert_eq!(go(VK_DOWN), [1, 2, 4, 1].map(Some));
+        assert_eq!(go(VK_UP), [4, 4, 1, 2].map(Some));
+        assert_eq!((go(VK_HOME), go(VK_END)), ([Some(1); 4], [Some(4); 4]));
+        assert_eq!(go(VK_ESCAPE), [None; 4]);
+        assert_eq!(menu_step(&[Header], None, VK_DOWN), None);
+    }
 
     #[test]
     fn flyout_reopens_only_after_a_real_close() {

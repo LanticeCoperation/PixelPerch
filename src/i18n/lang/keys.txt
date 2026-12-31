@@ -726,6 +726,8 @@ Until {}
 Untitled window
 Up to 8 calendars can be followed.
 Update
+Update and restart
+Update and shut down
 Updated
 Updates
 Updates come from the Microsoft Store

@@ -14,7 +14,7 @@ fn launcher(what: What, pins: &[&str]) -> Launcher {
     l.pins = names(pins);
     l.dock = names(pins);
     l.animate = false;
-    l.can = power::Can { sleep: true, standby: false, hibernate: true };
+    l.can = power::Can { sleep: true, standby: false, hibernate: true, update: false };
     l
 }
 
@@ -203,6 +203,13 @@ fn the_buttons_grow_into_the_power_row_and_the_account() {
     for p in [Power::Lock, Power::Sleep, Power::Hibernate, Power::ShutDown, Power::Restart] {
         assert!(has(&l, Part::Power, StartAction::Do(p)), "{p:?}");
     }
+    // With an update waiting, its two names take two lines.
+    l.can.update = true;
+    shot("start-power-update", &mut l);
+    for p in [Power::UpdateShutDown, Power::UpdateRestart] {
+        assert!(has(&l, Part::Power, StartAction::Do(p)), "{p:?}");
+    }
+    l.can.update = false;
     // Beside it, a click closes it and opens nothing.
     assert_eq!(l.under(60.0, 260.0).map(|u| u.1), Some(Action::Start(StartAction::CloseCard)));
     l.open_card(Card::Account);

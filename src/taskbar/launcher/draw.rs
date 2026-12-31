@@ -51,6 +51,8 @@ const PERSON_H: f32 = 86.0;
 const PERSON: f32 = 64.0;
 const MENU_HEAD_H: f32 = 32.0;
 const POWER_H: f32 = 112.0;
+/// More for "Update and shut down", which takes two lines.
+const SECOND_LINE: f32 = 16.0;
 const POWER_ROUND: f32 = 52.0;
 const PREVIEW_W: f32 = 236.0;
 
@@ -118,8 +120,8 @@ fn colour_of(p: power::Power) -> Rgba {
         power::Power::Lock => Rgba(0x2F, 0x80, 0xED, 0xFF),
         power::Power::Sleep => Rgba(0x5B, 0x5F, 0xE8, 0xFF),
         power::Power::Hibernate => Rgba(0x8B, 0x4F, 0xE0, 0xFF),
-        power::Power::ShutDown => Rgba(0xE5, 0x3E, 0x3E, 0xFF),
-        power::Power::Restart => Rgba(0xE8, 0x8A, 0x1A, 0xFF),
+        power::Power::ShutDown | power::Power::UpdateShutDown => Rgba(0xE5, 0x3E, 0x3E, 0xFF),
+        power::Power::Restart | power::Power::UpdateRestart => Rgba(0xE8, 0x8A, 0x1A, 0xFF),
         power::Power::SignOut => Rgba(0x3A, 0xA6, 0x75, 0xFF),
     }
 }
@@ -790,7 +792,7 @@ impl Launcher {
     pub(super) fn card_size(&self, card: &Card) -> (f32, f32) {
         let lines = entries_height(&self.entries(card)) + 2.0 * CARD_PAD;
         match card {
-            Card::Power => (power::offered(self.can).len() as f32 * power_cell(self.can) + 2.0 * 14.0, POWER_H),
+            Card::Power => (power::offered(self.can).len() as f32 * power_cell(self.can) + 2.0 * 14.0, POWER_H + if self.can.update { SECOND_LINE } else { 0.0 }),
             Card::Account => (ACCOUNT_W, lines + HEADER_H + PERSON_H),
             Card::App { .. } => (MENU_W, lines + MENU_HEAD_H),
         }
@@ -814,7 +816,9 @@ impl Launcher {
             p.blend_rect(b, side / 2.0, Rgba(lighter(c.0), lighter(c.1), lighter(c.2), 0xFF), c);
             p.icon(a.glyph(), b, 20.0 * (1.0 + 0.12 * g), WHITE);
             let st = TextStyle { size: 11.5, weight: 600, color: p.theme.text, align: Align::Center, ..TextStyle::default() };
-            p.text(tr(a.name()), RectF { x: cell.x + 2.0, y: cell.y + 72.0, w: w - 4.0, h: 20.0 }, &st);
+            let long = self.can.update && p.text_width(tr(a.name()), &st) > w - 4.0;
+            let h = if long { 20.0 + SECOND_LINE } else { 20.0 };
+            p.text(tr(a.name()), RectF { x: cell.x + 2.0, y: cell.y + 72.0, w: w - 4.0, h }, &TextStyle { ellipsis: !long, ..st });
             self.hit(Part::Power, cell, act);
         }
     }

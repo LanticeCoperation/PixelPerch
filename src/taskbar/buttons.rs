@@ -9,9 +9,9 @@ use windows::Win32::System::SystemServices::MK_LBUTTON;
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::System::Threading::GetCurrentThreadStackLimits;
-use windows::Win32::UI::Input::KeyboardAndMouse::{TME_HOVER, TME_LEAVE};
+use windows::Win32::UI::Input::KeyboardAndMouse::{TME_HOVER, TME_LEAVE, VIRTUAL_KEY, VK_ESCAPE, VK_RETURN};
 use windows::Win32::UI::WindowsAndMessaging::{
-    IsWindow, KillTimer, SHELLHOOKINFO, SetTimer, WM_CAPTURECHANGED, WM_CLOSE, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONUP, WM_TIMER,
+    IsWindow, KillTimer, SHELLHOOKINFO, SetTimer, WM_CAPTURECHANGED, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONUP, WM_TIMER,
 };
 
 use super::bar::{BarHit, ICON, TaskCell};
@@ -51,6 +51,8 @@ const ROW_INDENT: f32 = 12.0;
 const MENU_ICON: f32 = 16.0;
 const MENU_GLYPH: f32 = 14.0;
 const MENU_GAP: f32 = 10.0;
+/// Room for a line's letters at its end.
+const KEYS_W: f32 = 26.0;
 /// Segoe Fluent Icons for the menus.
 const GLYPH_PIN: char = '\u{E718}';
 const GLYPH_UNPIN: char = '\u{E77A}';
@@ -306,20 +308,26 @@ pub(super) struct MenuItem {
     icon: Option<ID2D1Bitmap1>,
     /// The app in front, in the "more" list.
     bold: bool,
+    /// What picks it on the keyboard, shown at its end: "T", or "U R".
+    keys: String,
     cmd: Option<MenuCmd>,
 }
 
 impl MenuItem {
     fn item(label: String, glyph: Option<char>, icon: Option<ID2D1Bitmap1>, bold: bool, cmd: MenuCmd) -> Self {
-        Self { kind: MenuRowKind::Item, label, glyph, icon, bold, cmd: Some(cmd) }
+        Self { kind: MenuRowKind::Item, label, glyph, icon, bold, keys: String::new(), cmd: Some(cmd) }
+    }
+
+    fn with_keys(self, keys: String) -> Self {
+        Self { keys, ..self }
     }
 
     fn header(label: String) -> Self {
-        Self { kind: MenuRowKind::Header, label, glyph: None, icon: None, bold: false, cmd: None }
+        Self { kind: MenuRowKind::Header, label, glyph: None, icon: None, bold: false, keys: String::new(), cmd: None }
     }
 
     fn separator() -> Self {
-        Self { kind: MenuRowKind::Separator, label: String::new(), glyph: None, icon: None, bold: false, cmd: None }
+        Self { kind: MenuRowKind::Separator, label: String::new(), glyph: None, icon: None, bold: false, keys: String::new(), cmd: None }
     }
 }
 
@@ -344,7 +352,14 @@ fn paint_menu(p: &mut Painter, rows: &[RectF], items: &[MenuItem], theme: &Theme
                 }
                 let st = TextStyle { size: ROW_TEXT, weight: if it.bold { 600 } else { 400 }, color: theme.text, align: Align::Left, ..TextStyle::default() };
                 let tx = lead.x + MENU_ICON + MENU_GAP;
-                p.text(&it.label, RectF { x: tx, w: r.x + r.w - tx - ROW_INDENT, ..*r }, &st);
+                let end = r.x + r.w - ROW_INDENT;
+                let mut room = end - tx;
+                if !it.keys.is_empty() {
+                    let hint = TextStyle { size: HEADER_TEXT, color: theme.subtext, align: Align::Right, ..TextStyle::default() };
+                    p.text(&it.keys, RectF { x: end - KEYS_W, w: KEYS_W, ..*r }, &hint);
+                    room -= KEYS_W + 4.0;
+                }
+                p.text(&it.label, RectF { x: tx, w: room, ..*r }, &st);
             }
         }
     }
@@ -358,9 +373,18 @@ fn quick_items(own: Vec<MenuItem>, groups: Vec<Vec<Line>>) -> Vec<MenuItem> {
         if !items.is_empty() {
             items.push(MenuItem::separator());
         }
-        items.extend(group.into_iter().map(|l| MenuItem::item(l.label(), Some(l.glyph()), None, false, MenuCmd::Quick(l))));
+        items.extend(group.into_iter().map(|l| MenuItem::item(l.label(), Some(l.glyph()), None, false, MenuCmd::Quick(l)).with_keys(l.keys())));
     }
     items
+}
+
+/// The line that key `vk` picks among those with these `keys`, and whether
+/// the next one is a power line's (`leaving`: this one is).
+fn letter(keys: &[&str], leaving: bool, vk: u16) -> (Option<usize>, bool) {
+    let Some(c) = char::from_u32(vk.into()).filter(char::is_ascii_alphanumeric) else { return (None, false) };
+    let typed = if leaving { format!("{} {c}", quicklinks::LEAVE) } else { c.to_string() };
+    let starts = !leaving && keys.iter().any(|k| k.starts_with(&format!("{c} ")));
+    (keys.iter().position(|k| *k == typed), starts)
 }
 
 /// The Recycle Bin's menu: nothing to empty, nothing offered.
@@ -395,6 +419,8 @@ pub(super) struct OpenFlyout {
     pub items: Vec<MenuItem>,
     pub menu_width: f32,
     pub hover: Option<RowHit>,
+    /// `quicklinks::LEAVE` was pressed: the next letter is a power one's.
+    leaving: bool,
     /// Leave tracking is on.
     pub tracking: bool,
     /// The "^" flyout's icons, one per cell.
@@ -404,12 +430,12 @@ pub(super) struct OpenFlyout {
 impl OpenFlyout {
     /// The "^" flyout with `tray`'s icons.
     pub fn tray(flyout: Flyout, bar: usize, anchor: RectI, tray: Vec<Icon>) -> OpenFlyout {
-        OpenFlyout { flyout, bar, anchor, rows: Vec::new(), items: Vec::new(), menu_width: flyout::MENU_W, hover: None, tracking: false, tray }
+        OpenFlyout { flyout, bar, anchor, rows: Vec::new(), items: Vec::new(), menu_width: flyout::MENU_W, hover: None, leaving: false, tracking: false, tray }
     }
 
     /// Start or Search, whose content is `Host::launcher`.
     pub fn launcher(flyout: Flyout, bar: usize, anchor: RectI) -> OpenFlyout {
-        OpenFlyout { flyout, bar, anchor, rows: Vec::new(), items: Vec::new(), menu_width: flyout::MENU_W, hover: None, tracking: false, tray: Vec::new() }
+        OpenFlyout { flyout, bar, anchor, rows: Vec::new(), items: Vec::new(), menu_width: flyout::MENU_W, hover: None, leaving: false, tracking: false, tray: Vec::new() }
     }
 
     pub(super) fn is_launcher(&self) -> bool {
@@ -823,14 +849,15 @@ impl Host {
         let own: Vec<String> = self.cfg.start_menu_apps.iter().take(quicklinks::OWN_MAX).cloned().collect();
         let own: Vec<MenuItem> = own
             .into_iter()
-            .map(|path| {
+            .enumerate()
+            .map(|(n, path)| {
                 let icon = self.icons.get(&self.dev, &path, std::slice::from_ref(&path), px);
-                MenuItem::item(quicklinks::own_name(&path), Some(GLYPH_OPEN), icon, false, MenuCmd::Own(path))
+                MenuItem::item(quicklinks::own_name(&path), Some(GLYPH_OPEN), icon, false, MenuCmd::Own(path)).with_keys((n + 1).to_string())
             })
             .collect();
         let room = max_h - quicklinks::own_height(own.len());
         let items = quick_items(own, quicklinks::fit(quicklinks::groups(quicklinks::has()), room));
-        self.toggle_menu(i, MenuOf::Start, items, Some(anchor), flyout::MENU_TASK_W);
+        self.toggle_menu(i, MenuOf::Start, items, Some(anchor), flyout::MENU_START_W);
     }
 
     /// The keyboard languages, the one in use in bold; picking one switches.
@@ -887,7 +914,7 @@ impl Host {
         let (_, size) = flyout::menu_layout(&kinds, width);
         match Flyout::open(&self.dev, &self.theme, kind, anchor, &self.bars[i].monitor, self.side, size) {
             Ok(f) => {
-                let open = OpenFlyout { flyout: f, bar: i, anchor, rows: Vec::new(), items, menu_width: width, hover: None, tracking: false, tray: Vec::new() };
+                let open = OpenFlyout { flyout: f, bar: i, anchor, rows: Vec::new(), items, menu_width: width, hover: None, leaving: false, tracking: false, tray: Vec::new() };
                 self.draw_menu(&open);
                 open.flyout.show();
                 self.replace_flyout(open);
@@ -1061,7 +1088,7 @@ impl Host {
         let kind = FlyoutKind::Windows(key.to_string());
         match Flyout::open(&self.dev, &self.theme, kind, anchor, &self.bars[i].monitor, self.side, size) {
             Ok(f) => {
-                let open = OpenFlyout { flyout: f, bar: i, anchor, rows, items: Vec::new(), menu_width: flyout::MENU_W, hover: None, tracking: false, tray: Vec::new() };
+                let open = OpenFlyout { flyout: f, bar: i, anchor, rows, items: Vec::new(), menu_width: flyout::MENU_W, hover: None, leaving: false, tracking: false, tray: Vec::new() };
                 self.draw_windows_flyout(&open);
                 open.flyout.show();
                 self.replace_flyout(open);
@@ -1264,10 +1291,47 @@ impl Host {
                     None => {}
                 }
             }
+            WM_KEYDOWN if self.flyout.as_ref().is_some_and(OpenFlyout::is_menu) => return self.menu_key(wp, lp),
             WM_CLOSE => self.on_flyout_left(),
             WM_TIMER if wp.0 == TIMER_TRAY_MENU => self.on_tray_menu_timer(),
             _ => return None,
         }
+        Some(LRESULT(0))
+    }
+
+    /// A key in an open menu: the arrows light a line, Enter picks it, and in
+    /// Start's a line's letters do. Others are left to the window.
+    fn menu_key(&mut self, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
+        let f = self.flyout.as_mut()?;
+        let key = VIRTUAL_KEY(wp.0 as u16);
+        let kinds: Vec<MenuRowKind> = f.items.iter().map(|it| it.kind).collect();
+        let lit = match f.hover {
+            Some(RowHit::Open(k)) => Some(k),
+            _ => None,
+        };
+        if let Some(k) = flyout::menu_step(&kinds, lit, key) {
+            let (rows, _) = flyout::menu_layout(&kinds, f.menu_width);
+            f.leaving = false;
+            f.hover = Some(RowHit::Open(k));
+            f.flyout.show_hover(rows.get(k).copied(), &self.theme);
+            return Some(LRESULT(0));
+        }
+        // A key held down picks nothing: U held would shut the PC down.
+        let held = lp.0 >> 30 & 1 != 0;
+        if held || key == VK_ESCAPE {
+            return None;
+        }
+        let picked = if key == VK_RETURN {
+            lit
+        } else {
+            let keys: Vec<&str> = f.items.iter().map(|it| it.keys.as_str()).collect();
+            let (picked, leaving) = letter(&keys, f.leaving, key.0);
+            f.leaving = leaving;
+            picked
+        }?;
+        let (bar, cmd) = (f.bar, f.items.get(picked)?.cmd.clone()?);
+        self.close_flyout();
+        self.run_menu(bar, cmd);
         Some(LRESULT(0))
     }
 
@@ -1602,6 +1666,24 @@ mod tests {
             }
             enter(|slot| slot.as_mut().unwrap().leave_launcher(true));
             pump(400);
+            // The same from the keyboard: an arrow lights a line, S opens Search.
+            enter(|slot| slot.as_mut().unwrap().start_menu(i));
+            let hwnd = HOST.with_borrow(|h| h.as_ref().unwrap().flyout.as_ref().unwrap().flyout.hwnd);
+            let press = |vk: u16| {
+                if !unsafe { IsWindow(Some(hwnd)) }.as_bool() {
+                    let front = unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() };
+                    panic!("the menu lost the keyboard to a {}", winwatch::class_of(front));
+                }
+                unsafe { PostMessageW(Some(hwnd), WM_KEYDOWN, WPARAM(vk.into()), LPARAM(1)) }.unwrap();
+                pump(300);
+            };
+            press(windows::Win32::UI::Input::KeyboardAndMouse::VK_DOWN.0);
+            assert_eq!(HOST.with_borrow(|h| h.as_ref().unwrap().flyout.as_ref().and_then(|f| f.hover)), Some(RowHit::Open(0)));
+            press(b'S'.into());
+            assert_eq!(HOST.with_borrow(|h| h.as_ref().unwrap().flyout.as_ref().map(|f| f.flyout.kind.clone())), Some(FlyoutKind::Search));
+            println!("screen {i}: the keyboard opens Search too");
+            enter(|slot| slot.as_mut().unwrap().leave_launcher(true));
+            pump(400);
         }
         // The program itself: it stays open until it is closed by hand.
         enter(|slot| slot.as_mut().unwrap().run_menu(0, MenuCmd::Own(cfg.taskbar.start_menu_apps[0].clone())));
@@ -1617,17 +1699,38 @@ mod tests {
         if let Ok(code) = std::env::var("NP_LANG") {
             crate::i18n::apply(&code);
         }
-        let has = quicklinks::Has { battery: true, power: power::Can { sleep: true, standby: false, hibernate: true } };
-        for (name, max_h) in [("start-menu", f32::MAX), ("start-menu-low", 560.0)] {
-            let own = ["My Tool", "Backup"].map(|n| MenuItem::item(n.into(), Some(GLYPH_OPEN), None, false, MenuCmd::Own(n.into()))).into();
+        let has = quicklinks::Has { battery: true, power: power::Can { sleep: true, standby: false, hibernate: true, update: false } };
+        for (name, max_h, update) in [("start-menu", f32::MAX, false), ("start-menu-low", 560.0, true)] {
+            let has = quicklinks::Has { power: power::Can { update, ..has.power }, ..has };
+            let own = ["My Tool", "Backup"].map(|n| MenuItem::item(n.into(), Some(GLYPH_OPEN), None, false, MenuCmd::Own(n.into())).with_keys("1".into())).into();
             let items = quick_items(own, quicklinks::fit(quicklinks::groups(has), max_h));
             let kinds: Vec<MenuRowKind> = items.iter().map(|it| it.kind).collect();
-            let (rows, (w, h)) = flyout::menu_layout(&kinds, flyout::MENU_TASK_W);
+            let (rows, (w, h)) = flyout::menu_layout(&kinds, flyout::MENU_START_W);
             shot::clear(name, w as u32, h as u32, |p| {
                 p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 12.0, Rgba(0x26, 0x24, 0x2E, 0xFF));
                 paint_menu(p, &rows, &items, &Theme::default());
             });
         }
+    }
+
+    #[test]
+    fn one_letter_picks_a_tool_but_never_ends_the_session() {
+        let has = quicklinks::Has { battery: true, power: power::Can { sleep: true, standby: false, hibernate: true, update: false } };
+        let items = quick_items(Vec::new(), quicklinks::groups(has));
+        let keys: Vec<&str> = items.iter().map(|it| it.keys.as_str()).collect();
+        let cmd = |k: Option<usize>| k.and_then(|k| items[k].cmd.clone());
+        assert_eq!(cmd(letter(&keys, false, b'T'.into()).0), Some(MenuCmd::Quick(Line::TaskManager)));
+        for c in b'A'..=b'Z' {
+            let (picked, leaving) = letter(&keys, false, c.into());
+            assert!(!matches!(cmd(picked), Some(MenuCmd::Quick(Line::Power(_)))), "{}", c as char);
+            assert_eq!(leaving, c == b'U', "{}", c as char);
+        }
+        // U, then its own letter; R by itself is Run.
+        assert_eq!(cmd(letter(&keys, true, b'R'.into()).0), Some(MenuCmd::Quick(Line::Power(power::Power::Restart))));
+        assert_eq!(cmd(letter(&keys, false, b'R'.into()).0), Some(MenuCmd::Quick(Line::Run)));
+        assert_eq!(letter(&keys, true, b'X'.into()), (None, false), "another letter ends it");
+        // Lines without letters aren't picked by anything.
+        assert_eq!(letter(&["", ""], false, b'A'.into()), (None, false));
     }
 
     #[test]
