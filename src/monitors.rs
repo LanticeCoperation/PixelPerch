@@ -121,6 +121,17 @@ pub fn is_fullscreen(window: RectI, monitor: RectI, class_name: &str) -> bool {
         && window.bottom >= monitor.bottom
 }
 
+/// How far a window must reach past a screen to be on the next one as well
+/// (px): a maximised one hangs over by its invisible border.
+const SPAN: i32 = 64;
+
+/// Whether a window covers all of `monitor` and reaches on to another, as
+/// Remote Desktop on all screens does. Windows says it is on one of them only.
+pub fn spans(window: RectI, monitor: RectI, class_name: &str) -> bool {
+    let past = [monitor.left - window.left, monitor.top - window.top, window.right - monitor.right, window.bottom - monitor.bottom];
+    is_fullscreen(window, monitor, class_name) && past.into_iter().any(|by| by > SPAN)
+}
+
 /// Whether `hwnd` covers the whole monitor it is on.
 pub fn fills_its_screen(hwnd: windows::Win32::Foundation::HWND) -> bool {
     use windows::Win32::Foundation::RECT;
@@ -223,6 +234,14 @@ mod tests {
         assert!(!is_fullscreen(m, m, "WorkerW"));
         assert!(!is_fullscreen(m, m, "Progman"));
         assert!(!is_fullscreen(RectI { bottom: 1040, ..m }, m, "Chrome_WidgetWin_1"));
+        // Over two screens, on each of them; one maximised hangs over only a little.
+        let next = RectI { left: 1920, right: 3840, ..m };
+        let both = RectI { right: 3840, ..m };
+        assert!(spans(both, m, "TscShellContainerClass") && spans(both, next, "TscShellContainerClass"));
+        assert!(!spans(both, m, "Progman"), "the desktop is over all of them always");
+        assert!(!spans(m, m, "App") && !spans(m, next, "App"));
+        assert!(!spans(RectI { left: -8, top: -8, right: 1928, bottom: 1088 }, m, "App"));
+        assert!(!spans(RectI { left: 960, ..both }, m, "App"), "only half of this one");
         let bigger = RectI { left: -8, top: -8, right: 1928, bottom: 1088 };
         assert!(is_fullscreen(bigger, m, "UnrealWindow"));
     }

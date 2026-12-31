@@ -9,7 +9,7 @@
 
 use crate::config::BarHide;
 use crate::layout::RectI;
-use crate::monitors::{is_desktop, is_fullscreen};
+use crate::monitors::{is_desktop, is_fullscreen, spans};
 
 use super::geometry::Side;
 
@@ -56,7 +56,7 @@ pub fn cover_of(windows: &[Seen], screen: RectI, dock: RectI, mode: BarHide, gam
     // screen (apps drawing their own title bar are, over a tucked dock);
     // one with no frame at all that is exactly the screen is a borderless
     // game, and so is any that covers it while Windows says a game has it.
-    let fills = |w: &Seen| is_fullscreen(w.rect, screen, &w.class) && (!w.maximised || (!w.framed && w.rect == screen) || game);
+    let fills = |w: &Seen| is_fullscreen(w.rect, screen, &w.class) && (!w.maximised || (!w.framed && w.rect == screen) || spans(w.rect, screen, &w.class) || game);
     // What is behind the desktop can't be seen.
     let windows = windows.split(|w| is_desktop(&w.class)).next().unwrap_or_default();
     if windows.first().is_some_and(fills) {
@@ -230,6 +230,18 @@ mod tests {
         assert_eq!(cover(&[small.clone()], BarHide::Maximized), Cover::Clear);
         assert_eq!(cover(&[small, max.clone()], BarHide::Maximized), Cover::Window);
         assert_eq!(cover(&[max], BarHide::Off), Cover::Clear);
+    }
+
+    #[test]
+    fn a_window_over_both_screens_removes_the_dock_of_each() {
+        let both = win(RectI { left: 0, top: 0, right: 3840, bottom: 1080 }, true, false);
+        let next = RectI { left: 1920, right: 3840, ..SCREEN };
+        for screen in [SCREEN, next] {
+            assert_eq!(cover_of(&[both.clone()], screen, DOCK, BarHide::Off, false), Cover::Fullscreen);
+        }
+        // Something in front of it on one of them: that one has its dock.
+        let small = win(RectI { left: 2000, top: 200, right: 2900, bottom: 600 }, false, false);
+        assert_eq!(cover_of(&[small, both], next, DOCK, BarHide::Off, false), Cover::Clear);
     }
 
     #[test]

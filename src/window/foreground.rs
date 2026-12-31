@@ -25,7 +25,7 @@ use windows::core::BOOL;
 
 use crate::events::WM_APP_FOREGROUND;
 use crate::layout::RectI;
-use crate::monitors::{is_desktop, is_fullscreen};
+use crate::monitors::{is_desktop, is_fullscreen, spans};
 use crate::taskbar::tasks::counts_as_task;
 use crate::taskbar::winwatch::{class_of, facts};
 
@@ -82,7 +82,7 @@ pub fn screen_state(windows: &[AppWindow], screen: RectI) -> (bool, bool) {
     // any of it; that is "maximized", not "fullscreen". But a browser going
     // fullscreen from maximized can keep the flag: it has no frame and is
     // exactly the screen.
-    let fills = |w: &AppWindow| is_fullscreen(w.rect, screen, &w.class) && (!w.zoomed || (!w.framed && w.rect == screen));
+    let fills = |w: &AppWindow| is_fullscreen(w.rect, screen, &w.class) && (!w.zoomed || (!w.framed && w.rect == screen) || spans(w.rect, screen, &w.class));
     // What is behind the desktop can't be seen.
     let windows = windows.split(|w| is_desktop(&w.class)).next().unwrap_or_default();
     // A small always-on-top window floats over a video without ending it.
@@ -106,15 +106,18 @@ pub fn app_windows(screen: RectI) -> Vec<AppWindow> {
             if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
                 return BOOL(1);
             }
-            // The desktop is one window over all screens.
-            if MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) != walk.monitor && !is_desktop(&class_of(hwnd)) {
-                return BOOL(1);
-            }
             let mut r = RECT::default();
             if GetWindowRect(hwnd, &mut r).is_err() {
                 return BOOL(1);
             }
             let rect = RectI { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+            // The desktop is one window over all screens, and others can be.
+            if MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) != walk.monitor {
+                let class = class_of(hwnd);
+                if !is_desktop(&class) && !spans(rect, walk.screen, &class) {
+                    return BOOL(1);
+                }
+            }
             let zoomed = IsZoomed(hwnd).as_bool();
             let snapped = !zoomed && IsWindowArranged(hwnd).as_bool();
             if walk.found.iter().any(|w| !w.topmost) && !zoomed && !snapped && !is_fullscreen(rect, walk.screen, "") {
@@ -330,6 +333,14 @@ mod tests {
     }
 
     #[test]
+    fn a_window_over_both_screens_is_fullscreen_on_each() {
+        let both = app(RectI { right: 2 * SCREEN.right, ..SCREEN }, true);
+        let next = RectI { left: SCREEN.right, right: 2 * SCREEN.right, ..SCREEN };
+        assert_eq!(screen_state(&[both.clone()], SCREEN), (true, true));
+        assert_eq!(screen_state(&[both], next), (true, true));
+    }
+
+    #[test]
     fn a_floating_window_does_not_end_fullscreen() {
         let pip = AppWindow { topmost: true, ..app(RectI { left: 1400, top: 700, right: 1900, bottom: 1000 }, false) };
         assert_eq!(screen_state(&[pip, app(SCREEN, false)], SCREEN), (true, true));
@@ -344,5 +355,28 @@ mod tests {
         assert_eq!(screen_state(&[desktop.clone(), full.clone(), max.clone()], SCREEN), (false, false));
         assert_eq!(screen_state(&[full, desktop.clone()], SCREEN), (true, true));
         assert_eq!(screen_state(&[max, desktop], SCREEN), (false, true));
+    }
+
+    /// A window over every screen for a second: each of them is fullscreen
+    /// then. Run: cargo test live_a_window_over -- --ignored --nocapture
+    #[test]
+    #[ignore = "covers all screens for a second"]
+    fn live_a_window_over_all_screens_is_fullscreen_on_each() {
+        use windows::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DestroyWindow, GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, WS_EX_APPWINDOW, WS_EX_TOPMOST, WS_POPUP, WS_VISIBLE,
+        };
+        use windows::core::w;
+        let _dpi = crate::ui_thread();
+        let screens = crate::monitors::enumerate();
+        let hwnd = unsafe {
+            let (x, y) = (GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN));
+            CreateWindowExW(WS_EX_APPWINDOW | WS_EX_TOPMOST, w!("STATIC"), w!("PixelPerch test"), WS_POPUP | WS_VISIBLE, x, y, GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN), None, None, None, None)
+        }
+        .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let seen: Vec<_> = screens.iter().map(|m| (m.rect, screen_state(&app_windows(m.rect), m.rect))).collect();
+        unsafe { DestroyWindow(hwnd) }.unwrap();
+        println!("{seen:?}");
+        assert!(seen.iter().all(|(_, (full, _))| *full));
     }
 }
