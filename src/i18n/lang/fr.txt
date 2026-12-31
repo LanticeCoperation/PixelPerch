@@ -871,3 +871,9 @@ Right-click Start to open them	Clic droit sur Démarrer pour les ouvrir
 None yet. They come first in the menu.	Aucune pour l'instant. Elles sont en tête du menu.
 Update and shut down	Mettre à jour et arrêter
 Update and restart	Mettre à jour et redémarrer
+More VPN settings	Plus de paramètres VPN
+No VPN is set up in Windows	Aucun VPN n'est configuré dans Windows
+The VPN didn't accept your name or password	Le VPN a refusé le nom ou le mot de passe
+The VPN server didn't answer	Le serveur VPN n'a pas répondu
+Windows couldn't connect to the VPN	Windows n'a pas pu se connecter au VPN
+Windows couldn't disconnect the VPN	Windows n'a pas pu déconnecter le VPN

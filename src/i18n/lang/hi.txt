@@ -871,3 +871,9 @@ Right-click Start to open them	इन्हें खोलने के लि�
 None yet. They come first in the menu.	अभी कोई नहीं। ये मेनू में सबसे ऊपर आते हैं।
 Update and shut down	अपडेट करें और शट डाउन करें
 Update and restart	अपडेट करें और पुनः आरंभ करें
+More VPN settings	और VPN सेटिंग्स
+No VPN is set up in Windows	Windows में कोई VPN सेट नहीं है
+The VPN didn't accept your name or password	VPN ने नाम या पासवर्ड स्वीकार नहीं किया
+The VPN server didn't answer	VPN सर्वर ने जवाब नहीं दिया
+Windows couldn't connect to the VPN	Windows VPN से कनेक्ट नहीं कर सका
+Windows couldn't disconnect the VPN	Windows VPN को डिस्कनेक्ट नहीं कर सका

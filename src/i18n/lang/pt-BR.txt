@@ -871,3 +871,9 @@ Right-click Start to open them	Clique com o botão direito em Iniciar para abri-
 None yet. They come first in the menu.	Nenhum ainda. Eles aparecem primeiro no menu.
 Update and shut down	Atualizar e desligar
 Update and restart	Atualizar e reiniciar
+More VPN settings	Mais configurações de VPN
+No VPN is set up in Windows	Nenhuma VPN configurada no Windows
+The VPN didn't accept your name or password	A VPN não aceitou o nome ou a senha
+The VPN server didn't answer	O servidor VPN não respondeu
+Windows couldn't connect to the VPN	O Windows não conseguiu se conectar à VPN
+Windows couldn't disconnect the VPN	O Windows não conseguiu desconectar a VPN

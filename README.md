@@ -277,6 +277,10 @@ the tiles for the second page. What your PC doesn't have, such as Wi-Fi on a
 desktop with a cable, is grey and comes last. On the sound page, each app has a
 volume and a mute button of its own.
 
+With a VPN set up in Windows there is a **VPN** tile: a click connects the one you
+used last, or disconnects it, and **›** lists them all. Windows keeps the password.
+VPNs from other makers' own programs aren't in the list.
+
 ## The dock
 
 ![The dock](docs/pictures/dock.png)

@@ -871,3 +871,9 @@ Right-click Start to open them	Açmak için Başlat'a sağ tıklayın
 None yet. They come first in the menu.	Henüz yok. Menüde en üstte yer alırlar.
 Update and shut down	Güncelleştir ve kapat
 Update and restart	Güncelleştir ve yeniden başlat
+More VPN settings	Diğer VPN ayarları
+No VPN is set up in Windows	Windows'ta ayarlanmış VPN yok
+The VPN didn't accept your name or password	VPN adı veya parolayı kabul etmedi
+The VPN server didn't answer	VPN sunucusu yanıt vermedi
+Windows couldn't connect to the VPN	Windows VPN'e bağlanamadı
+Windows couldn't disconnect the VPN	Windows VPN bağlantısını kesemedi

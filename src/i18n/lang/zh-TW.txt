@@ -871,3 +871,9 @@ Right-click Start to open them	在開始鈕上按右鍵即可開啟
 None yet. They come first in the menu.	還沒有。它們會排在選單最上面。
 Update and shut down	更新並關機
 Update and restart	更新並重新啟動
+More VPN settings	更多 VPN 設定
+No VPN is set up in Windows	Windows 中尚未設定 VPN
+The VPN didn't accept your name or password	VPN 不接受使用者名稱或密碼
+The VPN server didn't answer	VPN 伺服器沒有回應
+Windows couldn't connect to the VPN	Windows 無法連線到 VPN
+Windows couldn't disconnect the VPN	Windows 無法中斷 VPN 連線

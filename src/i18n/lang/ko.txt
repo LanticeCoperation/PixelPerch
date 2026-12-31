@@ -871,3 +871,9 @@ Right-click Start to open them	시작을 마우스 오른쪽 버튼으로 클릭
 None yet. They come first in the menu.	아직 없습니다. 메뉴 맨 위에 표시됩니다.
 Update and shut down	업데이트 및 종료
 Update and restart	업데이트 및 다시 시작
+More VPN settings	VPN 설정 더 보기
+No VPN is set up in Windows	Windows에 설정된 VPN이 없습니다
+The VPN didn't accept your name or password	VPN에서 이름 또는 암호를 거부했습니다
+The VPN server didn't answer	VPN 서버가 응답하지 않았습니다
+Windows couldn't connect to the VPN	Windows에서 VPN에 연결하지 못했습니다
+Windows couldn't disconnect the VPN	Windows에서 VPN 연결을 끊지 못했습니다

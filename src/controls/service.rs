@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::mem::discriminant;
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
@@ -16,6 +16,7 @@ use super::radios::{Kind, Radios};
 use super::access::{self, AccessItem, AccessState};
 use super::bluetooth::{self, BtDevice};
 use super::project::{self, ProjectMode};
+use super::vpn::{self, Vpn, VpnId, VpnState};
 use super::wifi::{LOCATION_OFF, NEEDS_PASSWORD, Wifi, WifiNet};
 use super::{network, nightlight, radios, system};
 use crate::i18n::{tr, trf};
@@ -60,6 +61,8 @@ pub enum ControlAction {
     Project(ProjectMode),
     /// Open or focus the Herdr desktop app.
     OpenHerdr,
+    VpnConnect(VpnId),
+    VpnDisconnect(Vec<VpnId>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -70,6 +73,7 @@ pub enum DetailKind {
     Project,
     Cast,
     Herdr,
+    Vpn,
 }
 
 /// Everything the tab shows. `None` means the PC doesn't have that control.
@@ -107,6 +111,9 @@ pub struct ControlsState {
     /// Present when Herdr (`herdr-app` or `hc`) is installed on this PC.
     pub herdr: Option<super::herdr::HerdrStatus>,
     pub herdr_terminals: Vec<super::herdr::HerdrTerminal>,
+    /// The VPNs set up in Windows, and the one used last.
+    pub vpns: Vec<Vpn>,
+    pub vpn_last: Option<VpnId>,
     /// The open list has been read at least once.
     pub list_ready: bool,
     /// Windows has been asked for the page's list for long and not answered
@@ -215,6 +222,13 @@ struct Devices {
     cast: Vec<String>,
     herdr: Option<super::herdr::HerdrStatus>,
     herdr_terminals: Vec<super::herdr::HerdrTerminal>,
+    vpns: Vec<Vpn>,
+    vpn_last: Option<VpnId>,
+    /// VPNs being connected or disconnected, and how that went.
+    vpn_job: Option<(Vec<VpnId>, Receiver<Result<(), String>>)>,
+    /// Why the last VPN didn't connect. It took a while, so this stays
+    /// until something else is done.
+    vpn_error: Option<String>,
     list_ready: bool,
     list_slow: bool,
     /// Why the open page's list couldn't be read (e.g. location is off).
@@ -283,12 +297,49 @@ impl Devices {
         }
     }
 
+    fn refresh_vpns(&mut self) {
+        self.vpns = vpn::list();
+        if let Some((ids, _)) = &self.vpn_job {
+            mark_busy(&mut self.vpns, ids);
+        }
+    }
+
+    /// On a thread of its own: a server that doesn't answer takes a minute,
+    /// and the switches don't wait for it. One at a time.
+    fn start_vpn(&mut self, ids: Vec<VpnId>, job: impl FnOnce(&[VpnId]) -> Result<(), String> + Send + 'static) {
+        if self.vpn_job.is_some() {
+            return;
+        }
+        self.vpn_error = None;
+        let (tx, rx) = channel();
+        let of = ids.clone();
+        crate::net::spawn("controls-vpn", move || {
+            let _ = tx.send(job(&of));
+        });
+        mark_busy(&mut self.vpns, &ids);
+        self.vpn_job = Some((ids, rx));
+    }
+
+    /// Whether a VPN has just finished connecting or disconnecting.
+    fn vpn_done(&mut self) -> bool {
+        let Some((_, rx)) = &self.vpn_job else { return false };
+        match rx.try_recv() {
+            Err(TryRecvError::Empty) => return false,
+            Ok(Err(e)) => self.vpn_error = Some(e),
+            _ => {}
+        }
+        self.vpn_job = None;
+        self.vpn_last = vpn::last();
+        true
+    }
+
     /// Re-reads the open page; `force` rescans Wi-Fi now.
     fn refresh_list(&mut self, force: bool) {
         match self.detail {
             Some(DetailKind::Accessibility) => self.access = access::read(&mut self.procs),
             Some(DetailKind::Project) => self.project = project::current(),
             Some(DetailKind::Herdr) => self.refresh_herdr(),
+            Some(DetailKind::Vpn) => self.refresh_vpns(),
             Some(kind) => {
                 if let Some(list) = self.ask(kind, force) {
                     self.take(list);
@@ -351,7 +402,7 @@ impl Devices {
                 List::Bluetooth(bluetooth::devices())
             })),
             DetailKind::Cast => Some(Box::new(|| List::Cast(network::cast_targets()))),
-            DetailKind::Accessibility | DetailKind::Project | DetailKind::Herdr => None,
+            DetailKind::Accessibility | DetailKind::Project | DetailKind::Herdr | DetailKind::Vpn => None,
         }
     }
 
@@ -368,6 +419,13 @@ impl Devices {
             List::Bluetooth(l) => self.bt = l,
             List::Cast(l) => self.cast = l,
         }
+    }
+}
+
+/// Windows doesn't say so yet in the first moment.
+fn mark_busy(all: &mut [Vpn], ids: &[VpnId]) {
+    for v in all.iter_mut().filter(|v| ids.contains(&v.id)) {
+        v.state = VpnState::Busy;
     }
 }
 
@@ -416,6 +474,10 @@ fn run(tx: &EventSender, rx: &Receiver<ControlAction>) {
         cast: Vec::new(),
         herdr: None,
         herdr_terminals: Vec::new(),
+        vpns: vpn::list(),
+        vpn_last: vpn::last(),
+        vpn_job: None,
+        vpn_error: None,
         list_ready: false,
         list_slow: false,
         list_error: None,
@@ -427,17 +489,25 @@ fn run(tx: &EventSender, rx: &Receiver<ControlAction>) {
     d.brightness = d.display.brightness();
     d.refresh_herdr();
     let mut answered = 0;
+    let mut looked = Instant::now();
     let mut last = read(&mut d, answered, None);
     tx.send(AppEvent::Controls(last.clone()));
     loop {
-        let wait = if d.asked.is_some() { WAITING_MS } else { REFRESH_MS };
+        let wait = if d.asked.is_some() || d.vpn_job.is_some() { WAITING_MS } else { REFRESH_MS };
         let first = match rx.recv_timeout(Duration::from_millis(wait)) {
             Ok(a) => a,
             Err(RecvTimeoutError::Disconnected) => return,
             Err(RecvTimeoutError::Timeout) => {
+                // While a VPN connects, the rest is looked at no more often.
+                let done = d.vpn_done();
+                if !done && d.vpn_job.is_some() && d.asked.is_none() && looked.elapsed() < Duration::from_millis(REFRESH_MS) {
+                    continue;
+                }
+                looked = Instant::now();
                 d.display.follow_monitors();
                 d.brightness = d.display.brightness().or_else(|| d.display.look_again()).or(d.brightness);
                 d.refresh_herdr();
+                d.refresh_vpns();
                 d.refresh_list(false);
                 let now = read(&mut d, answered, None);
                 if now != last {
@@ -520,6 +590,7 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
         }
         ControlAction::Detail(kind) => {
             d.detail = *kind;
+            d.vpn_error = None;
             // A list still on its way is waited for, not asked for again.
             d.list_error = None;
             d.list_ready = kind.is_some_and(|k| d.known.contains(&k));
@@ -567,6 +638,14 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
         }
         ControlAction::OpenHerdr => {
             super::herdr::open();
+            Ok(())
+        }
+        ControlAction::VpnConnect(id) => {
+            d.start_vpn(vec![id.clone()], |ids| ids.iter().try_for_each(vpn::connect));
+            Ok(())
+        }
+        ControlAction::VpnDisconnect(ids) => {
+            d.start_vpn(ids.clone(), vpn::disconnect);
             Ok(())
         }
     }
@@ -631,10 +710,12 @@ fn read(d: &mut Devices, answered: u64, error: Option<String>) -> ControlsState 
         cast_targets: d.cast.clone(),
         herdr: d.herdr.clone(),
         herdr_terminals: d.herdr_terminals.clone(),
+        vpns: d.vpns.clone(),
+        vpn_last: d.vpn_last.clone(),
         list_ready: d.list_ready,
         list_slow: d.list_slow,
         answered,
-        error: error.or_else(|| list_error_shown(d.list_error.clone(), wifi)),
+        error: error.or_else(|| list_error_shown(d.list_error.clone(), wifi)).or_else(|| d.vpn_error.clone()),
     }
 }
 

@@ -871,3 +871,9 @@ Right-click Start to open them	Nhấp chuột phải vào Start để mở
 None yet. They come first in the menu.	Chưa có. Chúng nằm đầu menu.
 Update and shut down	Cập nhật và tắt máy
 Update and restart	Cập nhật và khởi động lại
+More VPN settings	Cài đặt VPN khác
+No VPN is set up in Windows	Chưa thiết lập VPN nào trong Windows
+The VPN didn't accept your name or password	VPN không chấp nhận tên hoặc mật khẩu
+The VPN server didn't answer	Máy chủ VPN không phản hồi
+Windows couldn't connect to the VPN	Windows không thể kết nối VPN
+Windows couldn't disconnect the VPN	Windows không thể ngắt kết nối VPN

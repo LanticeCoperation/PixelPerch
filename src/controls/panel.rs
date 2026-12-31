@@ -10,6 +10,7 @@ use super::bluetooth;
 use super::project::{self, ProjectMode};
 use super::service::{ControlAction, ControlsState, DetailKind, Service};
 use super::system::KEYS_CAST;
+use super::vpn::{self, Flip, Vpn, VpnState};
 use super::wifi::LOCATION_OFF;
 use crate::i18n::{tr, trf};
 use crate::config::{Rgba, Theme};
@@ -42,6 +43,7 @@ pub enum TileId {
     Project,
     Mic,
     Herdr,
+    Vpn,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -78,6 +80,7 @@ pub enum CtlAction {
     ProjectRow(ProjectMode),
     CastRow,
     OpenHerdr,
+    VpnRow(usize),
 }
 
 /// What sits at the right end of a page row.
@@ -213,6 +216,44 @@ fn herdr_rows(st: &ControlsState) -> Vec<DetailRow> {
         .collect()
 }
 
+fn vpn_rows(st: &ControlsState) -> Vec<DetailRow> {
+    st.vpns
+        .iter()
+        .enumerate()
+        .map(|(i, v)| {
+            let on = v.state == VpnState::On;
+            let sub = match v.state {
+                VpnState::Busy => tr("Working on it…"),
+                VpnState::On => tr("Connected"),
+                VpnState::Off => tr("Not connected"),
+            };
+            let button = if on { tr("Disconnect") } else { tr("Connect") };
+            row(GLYPH_VPN, &v.id.name, Some(sub.into()), on, RowControl::Button(button), Some(CtlAction::VpnRow(i)))
+        })
+        .collect()
+}
+
+/// The VPN tile's name: the one that is connected, or what is going on.
+fn vpn_label(all: &[Vpn]) -> &str {
+    if all.iter().any(|v| v.state == VpnState::Busy) {
+        return tr("Working on it…");
+    }
+    all.iter().find(|v| v.state == VpnState::On).map_or(tr("VPN"), |v| v.id.name.as_str())
+}
+
+/// Shows it as under way until Windows says how it went.
+fn vpn_action(all: &mut [Vpn], what: Flip) -> Option<ControlAction> {
+    let (ids, a) = match what {
+        Flip::Connect(id) => (vec![id.clone()], ControlAction::VpnConnect(id)),
+        Flip::Disconnect(ids) => (ids.clone(), ControlAction::VpnDisconnect(ids)),
+        Flip::Wait | Flip::Choose => return None,
+    };
+    for v in all.iter_mut().filter(|v| ids.contains(&v.id)) {
+        v.state = VpnState::Busy;
+    }
+    Some(a)
+}
+
 /// The rows of an in-island page for the current state.
 pub fn detail_rows(kind: DetailKind, st: &ControlsState, pending: Option<&str>) -> Vec<DetailRow> {
     match kind {
@@ -222,6 +263,7 @@ pub fn detail_rows(kind: DetailKind, st: &ControlsState, pending: Option<&str>) 
         DetailKind::Project => project_rows(st),
         DetailKind::Cast => cast_rows(st),
         DetailKind::Herdr => herdr_rows(st),
+        DetailKind::Vpn => vpn_rows(st),
     }
 }
 
@@ -233,6 +275,7 @@ fn detail_title(kind: DetailKind) -> &'static str {
         DetailKind::Project => tr("Project"),
         DetailKind::Cast => tr("Cast"),
         DetailKind::Herdr => "Herdr",
+        DetailKind::Vpn => tr("VPN"),
     }
 }
 
@@ -244,6 +287,7 @@ fn detail_link(kind: DetailKind) -> (&'static str, &'static str) {
         DetailKind::Accessibility => (tr("More accessibility settings"), "ms-settings:easeofaccess"),
         DetailKind::Project | DetailKind::Cast => (tr("More display settings"), "ms-settings:display"),
         DetailKind::Herdr => (tr("Open Herdr"), ""),
+        DetailKind::Vpn => (tr("More VPN settings"), "ms-settings:network-vpn"),
     }
 }
 
@@ -262,6 +306,7 @@ fn detail_empty(kind: DetailKind, st: &ControlsState) -> &'static str {
         DetailKind::Bluetooth if st.bluetooth == Some(false) => tr("Bluetooth is off"),
         DetailKind::Bluetooth => tr("No paired devices"),
         DetailKind::Cast => tr("No wireless displays found"),
+        DetailKind::Vpn => tr("No VPN is set up in Windows"),
         DetailKind::Accessibility | DetailKind::Project => tr("Not available"),
     }
 }
@@ -298,6 +343,7 @@ fn detail_kind_of(id: TileId) -> Option<DetailKind> {
         TileId::Project => DetailKind::Project,
         TileId::Cast => DetailKind::Cast,
         TileId::Herdr => DetailKind::Herdr,
+        TileId::Vpn => DetailKind::Vpn,
         _ => return None,
     })
 }
@@ -386,6 +432,7 @@ const SCREEN_CHIP_W: f32 = 96.0;
 const SCREEN_CHIP_H: f32 = 22.0;
 /// Room for "100%" after the brightness slider.
 const PERCENT_W: f32 = 42.0;
+const GLYPH_VPN: char = '\u{E705}';
 const GLYPH_SPEAKERS: char = '\u{E7F5}';
 const GLYPH_CHEVRON: char = '\u{E76C}';
 const GLYPH_BACK: char = '\u{E72B}';
@@ -461,6 +508,11 @@ pub fn tiles(st: &ControlsState) -> Vec<TileSpec> {
         let state = if h.working > 0 || h.blocked > 0 || h.error > 0 { TileState::On } else { TileState::Off };
         list.insert(2, TileSpec { id: TileId::Herdr, glyph: '\u{E756}', label, suffix, state, kind: TileKind::Split });
     }
+    // Only for who has one: most PCs don't.
+    if !st.vpns.is_empty() {
+        let on = st.vpns.iter().any(|v| v.state == VpnState::On);
+        list.insert(2, t(TileId::Vpn, GLYPH_VPN, vpn_label(&st.vpns), switch(Some(on)), TileKind::Split));
+    }
     list
 }
 
@@ -491,6 +543,10 @@ fn flip(st: &mut ControlsState, id: TileId) -> Option<ControlAction> {
             ControlAction::LiveCaptions(st.live_captions)
         }
         TileId::Herdr => ControlAction::OpenHerdr,
+        TileId::Vpn => {
+            let what = vpn::flip(&st.vpns, st.vpn_last.as_ref());
+            vpn_action(&mut st.vpns, what)?
+        }
         TileId::Accessibility | TileId::Cast | TileId::Project => return None,
     })
 }
@@ -852,6 +908,12 @@ impl ControlsPanel {
                 Some(ControlAction::Project(*m))
             }
             CtlAction::CastRow => Some(ControlAction::Keys(KEYS_CAST)),
+            // One at a time: the others wait too.
+            CtlAction::VpnRow(_) if st.vpns.iter().any(|v| v.state == VpnState::Busy) => None,
+            CtlAction::VpnRow(i) => st.vpns.get(*i).cloned().and_then(|v| {
+                let what = if v.state == VpnState::On { Flip::Disconnect(vec![v.id]) } else { Flip::Connect(v.id) };
+                vpn_action(&mut st.vpns, what)
+            }),
             _ => None,
         };
         match out {
@@ -895,7 +957,7 @@ impl ControlsPanel {
             let x = lr.x + lr.w + 12.0;
             p.text(tr(e), RectF { x, w: foot.x + foot.w - 36.0 - x, ..foot }, &et);
         }
-        if matches!(kind, DetailKind::Wifi | DetailKind::Bluetooth | DetailKind::Cast | DetailKind::Herdr) {
+        if matches!(kind, DetailKind::Wifi | DetailKind::Bluetooth | DetailKind::Cast | DetailKind::Herdr | DetailKind::Vpn) {
             let rr = RectF { x: foot.x + foot.w - 26.0, w: 26.0, ..foot };
             p.icon(GLYPH_REFRESH, rr, 12.0, theme.subtext);
             hits.push(HitRegion { rect: rr, action: Action::Ctl(CtlAction::Rescan), drag: false });
@@ -1306,6 +1368,9 @@ impl Panel for ControlsPanel {
             }
             CtlAction::Toggle(id) => {
                 let Some(st) = &mut self.state else { return false };
+                if *id == TileId::Vpn && vpn::flip(&st.vpns, st.vpn_last.as_ref()) == Flip::Choose {
+                    return self.open_detail(DetailKind::Vpn);
+                }
                 let Some(a) = flip(st, *id) else { return false };
                 self.act(a);
                 true
@@ -1346,7 +1411,7 @@ impl Panel for ControlsPanel {
                 self.act(ControlAction::OpenHerdr);
                 false
             }
-            CtlAction::WifiRow(_) | CtlAction::BtRow(_) | CtlAction::AccessRow(_) | CtlAction::ProjectRow(_) | CtlAction::CastRow => {
+            CtlAction::WifiRow(_) | CtlAction::BtRow(_) | CtlAction::AccessRow(_) | CtlAction::ProjectRow(_) | CtlAction::CastRow | CtlAction::VpnRow(_) => {
                 self.row_action(a)
             }
             CtlAction::Page(i) => {
@@ -1732,6 +1797,71 @@ mod tests {
         assert_eq!(rows[0].sub.as_deref(), Some("Waiting for input \u{00B7} Allow edit"));
         assert!(rows[0].selected);
         assert_eq!(rows[1].sub.as_deref(), Some("Working"));
+    }
+
+    fn vpn(name: &str, state: VpnState) -> Vpn {
+        Vpn { id: vpn::VpnId { name: name.into(), book: "book".into() }, state }
+    }
+
+    #[test]
+    fn the_vpn_tile_follows_bluetooth_and_only_for_who_has_one() {
+        assert!(tiles(&state()).iter().all(|t| t.id != TileId::Vpn));
+        let mut st = ControlsState { vpns: vec![vpn("Office", VpnState::Off), vpn("Lab", VpnState::Off)], ..state() };
+        let t = &tiles(&st)[2];
+        assert_eq!((t.id, t.label.as_str(), t.state, t.kind), (TileId::Vpn, "VPN", TileState::Off, TileKind::Split));
+        st.vpns[1].state = VpnState::On;
+        assert_eq!((tiles(&st)[2].label.as_str(), tiles(&st)[2].state), ("Lab", TileState::On));
+        st.herdr = Some(Default::default());
+        let ids: Vec<TileId> = tiles(&st).iter().take(4).map(|t| t.id).collect();
+        assert_eq!(ids, [TileId::Wifi, TileId::Bluetooth, TileId::Vpn, TileId::Herdr]);
+    }
+
+    #[test]
+    fn a_vpn_click_shows_it_under_way_and_a_second_one_does_nothing() {
+        let (office, lab) = (vpn("Office", VpnState::Off), vpn("Lab", VpnState::Off));
+        let mut st = ControlsState { vpns: vec![office, lab.clone()], vpn_last: Some(lab.id.clone()), ..state() };
+        assert_eq!(flip(&mut st, TileId::Vpn), Some(ControlAction::VpnConnect(lab.id)));
+        assert_eq!(st.vpns[1].state, VpnState::Busy);
+        assert_eq!(flip(&mut st, TileId::Vpn), None);
+        let mut c = ControlsPanel::new();
+        c.state = Some(st);
+        assert!(!c.row_action(&CtlAction::VpnRow(0)), "one at a time");
+    }
+
+    #[test]
+    fn the_vpn_page_lists_each_with_its_button() {
+        let mut c = ControlsPanel::new();
+        c.state = Some(ControlsState {
+            vpns: vec![vpn("Lab", VpnState::Busy), vpn("Office", VpnState::On), vpn("A home with quite a long name for a VPN in its row", VpnState::Off)],
+            list_ready: true,
+            error: Some("The VPN server didn't answer".into()),
+            ..state()
+        });
+        let st = c.state.clone().unwrap();
+        let rows = detail_rows(DetailKind::Vpn, &st, None);
+        assert_eq!(rows.iter().map(|r| r.sub.as_deref().unwrap()).collect::<Vec<_>>(), ["Working on it…", "Connected", "Not connected"]);
+        assert_eq!(rows[1].control, RowControl::Button("Disconnect"));
+        assert_eq!(rows[2].control, RowControl::Button("Connect"));
+        for w in [528u32, 488] {
+            let area = RectF { x: 0.0, y: 0.0, w: w as f32, h: 202.0 };
+            for (name, detail) in [("tile", None), ("page", Some(DetailKind::Vpn))] {
+                c.detail = detail;
+                let mut hits = Vec::new();
+                crate::ui::painter::shot::take(&format!("controls-vpn-{name}-{w}"), w, 202, |p| c.draw(p, area, &mut hits));
+                let want = if detail.is_some() { CtlAction::VpnRow(1) } else { CtlAction::More(TileId::Vpn) };
+                assert!(hits.iter().any(|h| matches!(&h.action, Action::Ctl(a) if *a == want)), "{name} {w}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_vpn_tile_opens_its_list_until_one_was_used() {
+        let mut c = ControlsPanel::new();
+        c.state = Some(ControlsState { vpns: vec![vpn("Office", VpnState::Off)], ..state() });
+        let st = c.state.as_mut().unwrap();
+        assert_eq!(vpn::flip(&st.vpns, None), Flip::Choose);
+        assert_eq!(flip(st, TileId::Vpn), None);
+        assert_eq!(st.vpns[0].state, VpnState::Off);
     }
 
     #[test]

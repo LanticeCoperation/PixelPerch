@@ -599,6 +599,10 @@ When trying things in the running app on somebody's PC:
   (#244), without a length it says so (#247).
 - **Merging two branches that add strings** clashes at the end of every language
   file. Keep both sides, then write `keys.txt` again (see "Languages").
+- **VPNs** (`controls/vpn.rs`, only those set up in Windows): `rasapi32.dll` is
+  loaded with the tab, never linked in. Connecting may take a minute, so it has a
+  thread of its own (`start_vpn` in `service.rs`). A failed `RasDial` must be hung
+  up too. Never log a name, and never connect one in a test.
 - **Windows answers late in Quick Controls.** It says yes to a radio before it
   has switched it, needs seconds for the Bluetooth list right after, and lets the
   first Wi-Fi list wait until the user answered its question about location. So
@@ -932,6 +936,8 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
 
 ## Not proven yet
 
+- Connecting and disconnecting a VPN from the island, and a VPN that asks for more
+  than a saved password (Windows' own window should open then).
 - An update of the Store's copy through the Store.
 - Two screens with different scales have only been tested as logic, and so have
   the choices for several screens (#184, #185, #213).

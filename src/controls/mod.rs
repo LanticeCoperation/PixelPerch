@@ -13,4 +13,5 @@ pub mod radios;
 pub(crate) mod registry;
 pub mod service;
 pub mod system;
+pub mod vpn;
 pub mod wifi;

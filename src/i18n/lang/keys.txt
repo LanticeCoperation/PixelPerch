@@ -339,6 +339,7 @@ Mono
 Mono audio
 Month
 More Bluetooth settings
+More VPN settings
 More Wi-Fi settings
 More accessibility settings
 More apps
@@ -374,6 +375,7 @@ Next: {}
 Night light
 Night light can't be changed on this Windows build
 No AI apps found on this PC.
+No VPN is set up in Windows
 No Wi-Fi adapter
 No app has an icon there now.
 No app is playing sound
@@ -648,6 +650,8 @@ That picture couldn't be written
 That time is over
 The AI apps on this PC are all in the AI tab.
 The AI tab is full: hide one to add another.
+The VPN didn't accept your name or password
+The VPN server didn't answer
 The Windows logo in your accent colour, or in Windows' blue
 The backup couldn't be restored. Nothing was changed.
 The backup couldn't be saved.
@@ -786,6 +790,8 @@ Windows asks once; PixelPerch then restarts
 Windows behind don't show through; music colours still do
 Windows blue
 Windows can't read that picture
+Windows couldn't connect to the VPN
+Windows couldn't disconnect the VPN
 Windows couldn't join {}
 Windows couldn't list Wi-Fi networks
 Windows couldn't switch the display mode

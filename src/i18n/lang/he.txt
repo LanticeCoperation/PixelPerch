@@ -872,3 +872,9 @@ Right-click Start to open them	לחיצה ימנית על התחל פותחת א
 None yet. They come first in the menu.	אין עדיין. הם מופיעים ראשונים בתפריט.
 Update and shut down	עדכון וכיבוי
 Update and restart	עדכון והפעלה מחדש
+More VPN settings	הגדרות VPN נוספות
+No VPN is set up in Windows	לא הוגדר VPN ב-Windows
+The VPN didn't accept your name or password	ה-VPN לא קיבל את השם או הסיסמה
+The VPN server didn't answer	שרת ה-VPN לא הגיב
+Windows couldn't connect to the VPN	Windows לא הצליח להתחבר ל-VPN
+Windows couldn't disconnect the VPN	Windows לא הצליח להתנתק מה-VPN

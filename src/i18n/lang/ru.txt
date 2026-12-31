@@ -871,3 +871,9 @@ Right-click Start to open them	Открываются правым щелчко�
 None yet. They come first in the menu.	Пока нет. В меню они идут первыми.
 Update and shut down	Обновить и завершить работу
 Update and restart	Обновить и перезагрузить
+More VPN settings	Другие параметры VPN
+No VPN is set up in Windows	В Windows не настроено ни одного VPN
+The VPN didn't accept your name or password	VPN не принял имя или пароль
+The VPN server didn't answer	VPN-сервер не ответил
+Windows couldn't connect to the VPN	Windows не удалось подключиться к VPN
+Windows couldn't disconnect the VPN	Windows не удалось отключить VPN
