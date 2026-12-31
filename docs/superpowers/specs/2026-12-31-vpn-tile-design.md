@@ -1,6 +1,6 @@
 # VPN tile in Quick Controls: design
 
-> 狀態：🔄 待實測；使用者已同意設計（2026-12-31）
+> 狀態：✅ 完成（2026-12-31）；使用者已同意設計（2026-12-31）
 
 **Why:** connecting a VPN meant leaving the island for Windows' Settings.
 

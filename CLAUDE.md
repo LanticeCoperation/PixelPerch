@@ -936,8 +936,8 @@ The wiki is a git repository of its own (`PixelPerch.wiki.git`, branch
 
 ## Not proven yet
 
-- Connecting and disconnecting a VPN from the island, and a VPN that asks for more
-  than a saved password (Windows' own window should open then).
+- A VPN that asks for more than a saved password: Windows' own window should open
+  then. Connecting and disconnecting with a saved one was tried by the owner.
 - An update of the Store's copy through the Store.
 - Two screens with different scales have only been tested as logic, and so have
   the choices for several screens (#184, #185, #213).
